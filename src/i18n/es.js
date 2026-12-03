@@ -1,0 +1,127 @@
+export const es = {
+  localeName: "Español",
+  commands: {
+    helpTitle: "Centro de Ayuda",
+    helpDescription:
+      "¡Hola, soy Lunoloft! Un bot de Discord multipropósito para Duet Night Abyss. \nAbajo hay algunos de mis comandos. Para más ayuda, únete a mi [server de apoyo](https://discord.gg/bSwSRpKGxW).",
+    helpFooter: "Hecho con amor por Meb @DNA Panel",
+    helpSectionCommission: "Comisión Misteriosa",
+    helpSectionCommissionValue:
+      "`/dna notify_add` - Suscríbete a las notificaciones de comisiones.\n`/dna notify_remove` - Elimina una suscripción por ID.\n`/dna notify_list` - Enumera tus suscripciones\n`/dna set_channel` - **Admin**: Establece el canal para insertar comisiones.\n`/dna language` - Establece tu idioma.",
+    helpSectionProfile: "Perfil & Equipo",
+    helpSectionProfileValue: "Pronto...",
+  },
+  responses: {
+    guildOnly: "Usa este comando en un server, por favor.",
+    manageServerRequired: "Necesitas el permiso Gestionar servidor para hacer esto.",
+    ownerOnly: "Comando solo para el Propietario.",
+    channelInvalid: "Elige un canal de texto o de anuncios, por favor.",
+    refreshing: "Actualizando...",
+    refreshComplete: "Actualización completa.",
+    channelSet: "Canal configurado a <#{{channelId}}>. Insertar está activado.",
+    notifyChannelSet: "Canal de notificaciones configurado a <#{{channelId}}>.",
+    subscribed: "Suscríbete con ID {{id}}.",
+    noSubscriptions: "Aún no tienes suscripciones.",
+    removed: "Suscripción eliminada {{id}}.",
+    postFailed:
+      "No tengo permiso para postear en ese canal. Concede Ver Canal, Enviar Mensajes, e Insertar Enlaces, por favor.",
+    notFound: "No encontrado.",
+    languagePrompt:
+      "Tip: Configura tu idioma con `/dna language` para recibir respuestas lacalizadas.",
+    languageSet:
+      "Idioma configurado a {{language}}. Nota: El idioma de la Discord UI (Interfaz de Usuario) es independiente y controla las traducciones de las etiquetas de comando.",
+    unknownCommand: "Comando desconocido.",
+  },
+  options: {
+    setChannel: {
+      channelDesc: "Canal en donde postear",
+      regionDesc: "Limitar a una sola región (Opcional)",
+      regionAll: "Todas las regiones.",
+    },
+    notifyAdd: {
+      regionDesc: "Región a monitorear",
+      categoryDesc: "Categoría a monitorear",
+      missionDesc: "Misión específica",
+      category2Desc: "Segunda categoría a monitorear (Opcional)",
+      mission2Desc: "Segunda misión (Opcional)",
+      mission3Desc: "Tercera misión (Opcional)",
+      mission4Desc: "Cuarta misión (Opcional)",
+      mission5Desc: "Quinta misión (Opcional)",
+    },
+    notifyRemove: {
+      idDesc: "ID de suscripción",
+    },
+    language: {
+      languageDesc: "Elige un idioma",
+    },
+  },
+  subcommands: {
+    setChannel: {
+      name: "establecer_canal",
+      desc: "Admin: Establece el canal para insertar las comisiones",
+    },
+    refresh: {
+      name: "Actualizar",
+      desc: "Admin: Fuerza un reseteo.",
+    },
+    notifyAdd: {
+      name: "Añadir_notificación",
+      desc: "Suscríbete a notificaciones de comisiones",
+    },
+    notifyList: {
+      name: "enumerar_notificaciones",
+      desc: "Enumera tus notificaciones",
+    },
+    notifyRemove: {
+      name: "eliminar_notificación",
+      desc: "Eliminar una notificación por ID",
+    },
+    help: {
+      name: "Ayuda",
+      desc: "Mostrar información del bot de ayuda",
+    },
+    language: {
+      name: "Idioma",
+      desc: "Elige tu idioma",
+    },
+  },
+  embed: {
+    authorName: "Lunoloft - Comisión Secreta",
+    notifyListTitle: "Notificaciones",
+    notifyListDescription: "Notificaciones para {{user}}",
+    notifyTitle: "Comisión Secreta Actual",
+    notifyFooter: "NotificaciónID: {{id}}",
+    notifyDeliveryDm: "MD",
+    notifyCategoryLabel: "Categorías",
+    notifyMissionLabel: "Misiones",
+    notifyDeliveryLabel: "Entrega",
+    notifyIn: "en",
+    youLabel: "Tú",
+    allLabel: "Todos",
+    anyLabel: "Cualquiera",
+    soonLabel: "Pronto...",
+    commissionHeader: "Comisión Secreta Actual",
+    commissionCharacter: "Personaje",
+    commissionWeapon: "Arma",
+    commissionWedge: "Insignia Demoníaca",
+    regionAsia: "ASIA",
+    regionAmerica: "AMÉRICA",
+    regionEurope: "EUROPA",
+    regionHmt: "HMT",
+    regionSea: "SEA",
+  },
+  missions: {
+    Termination: "Exterminio",
+    Escort: "Escolta",
+    Capture: "Captura",
+    Excavation: "Excavación",
+    Hedge: "Proección",
+    Exploration: "Exploración",
+    Mediation: "Mediación",
+    Expulsion: "Expulsar",
+    Dismantle: "Desarmar",
+    Defense: "Defensa",
+    Defence: "Defensa",
+    Relocation: "Reubicar",
+  },
+};

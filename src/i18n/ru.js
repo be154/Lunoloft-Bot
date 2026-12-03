@@ -1,0 +1,127 @@
+export const ru = {
+  localeName: "Russian",
+  commands: {
+    helpTitle: "Центр помощи",
+    helpDescription:
+      "Привет, это Lunoloft! Многозадачный Discord-бот для Duet Night Abyss. \nНиже приведены некоторые из моих команд. Для дополнительной помощи присоединяйтесь к моему [серверу поддержки](https://discord.gg/bSwSRpKGxW).",
+    helpFooter: "Сделано с любовью от Meb @DNA Panel",
+    helpSectionCommission: "Тайные поручения",
+    helpSectionCommissionValue:
+      "`/dna notify_add` - Подписаться на уведомления о поручениях.\n`/dna notify_remove` - Отменить подписку на уведомления по ID.\n`/dna notify_list` - Показать список подписок\n`/dna set_channel` - **Админ**: выбрать канал под эмбед поручений.\n`/dna language` - Выбрать ваш язык",
+    helpSectionProfile: "Профиль и снаряжение",
+    helpSectionProfileValue: "Скоро...",
+  },
+  responses: {
+    guildOnly: "Эту команду необходимо применять на сервере.",
+    manageServerRequired: "Для этого нужно дать право на Управление сервером.",
+    ownerOnly: "Эта команда доступна только для владельца сервера.",
+    channelInvalid: "Выберите текстовый канал или канал с объявлениями.",
+    refreshing: "Обновляется...",
+    refreshComplete: "Обновление завершено.",
+    channelSet: "Канал установлен на <#{{channelId}}>. Эмбед опубликован.",
+    notifyChannelSet: "Канал уведомлений установлен на <#{{channelId}}>.",
+    subscribed: "Добавлена подписка с ID {{id}}.",
+    noSubscriptions: "У вас пока нет подписок на уведомления.",
+    removed: "Подписка с ID {{id}} удалена.",
+    postFailed:
+      "У меня нет прав доступа на отправку сообщений в этом канале. Пожалуйста, предоставьте права на Просмотр канала, Отправку сообщений и Встраивание ссылок.",
+    notFound: "Не найдено.",
+    languagePrompt:
+      "Подсказка: выберите ваш язык при помощи `/dna language` для получения локализированных ответов.",
+    languageSet:
+      "Язык установлен на {{language}}. Примечание: выбранный вами язык интерфейса в Discord влияет на перевод команд.",
+    unknownCommand: "Неизвестная команда.",
+  },
+  options: {
+    setChannel: {
+      channelDesc: "Канал для публикации",
+      regionDesc: "Ограничить одним регионом (опционально)",
+      regionAll: "Все регионы",
+    },
+    notifyAdd: {
+      regionDesc: "Регион",
+      categoryDesc: "Категория",
+      missionDesc: "Задание",
+      category2Desc: "Вторая категория (опционально)",
+      mission2Desc: "Второе задание (опционально)",
+      mission3Desc: "Третье задание (опционально)",
+      mission4Desc: "Четвертое задание (опционально)",
+      mission5Desc: "Пятое задание (опционально)",
+    },
+    notifyRemove: {
+      idDesc: "ID подписки",
+    },
+    language: {
+      languageDesc: "Выбрать язык",
+    },
+  },
+  subcommands: {
+    setChannel: {
+      name: "set_channel",
+      desc: "Админ: установить канал под эмбед поручений",
+    },
+    refresh: {
+      name: "refresh",
+      desc: "Админ: принудительно обновить прямо сейчас",
+    },
+    notifyAdd: {
+      name: "notify_add",
+      desc: "Подписаться на уведомления о поручениях",
+    },
+    notifyList: {
+      name: "notify_list",
+      desc: "Показать ваши подписки на уведомления",
+    },
+    notifyRemove: {
+      name: "notify_remove",
+      desc: "Удалить подписку на уведомления по ID",
+    },
+    help: {
+      name: "help",
+      desc: "Показать информационный центр помощи бота",
+    },
+    language: {
+      name: "language",
+      desc: "Выбрать язык",
+    },
+  },
+  embed: {
+    authorName: "Lunoloft - Тайные поручения",
+    notifyListTitle: "Подписки уведомлений",
+    notifyListDescription: "Текущие подписки для {{user}}",
+    notifyTitle: "Текущие тайные поручения",
+    notifyFooter: "ID подписки: {{id}}",
+    notifyDeliveryDm: "ЛС",
+    notifyCategoryLabel: "Категории",
+    notifyMissionLabel: "Поручения",
+    notifyDeliveryLabel: "Отправка",
+    notifyIn: "-",
+    youLabel: "Вы",
+    allLabel: "Все",
+    anyLabel: "Любые",
+    soonLabel: "Скоро...",
+    commissionHeader: "Текущие тайные поручения",
+    commissionCharacter: "Персонаж",
+    commissionWeapon: "Оружие",
+    commissionWedge: "Клин",
+    regionAsia: "ASIA",
+    regionAmerica: "AMERICA",
+    regionEurope: "EUROPE",
+    regionHmt: "HMT",
+    regionSea: "SEA",
+  },
+  missions: {
+    Termination: "Устранение",
+    Escort: "Эскорт",
+    Capture: "Захват",
+    Excavation: "Раскопка",
+    Hedge: "Преграда",
+    Exploration: "Осваивание",
+    Mediation: "Медиация",
+    Expulsion: "Изгнание",
+    Dismantle: "Саботаж",
+    Defense: "Защита",
+    Defence: "Защита",
+    Relocation: "Релокация",
+  },
+};

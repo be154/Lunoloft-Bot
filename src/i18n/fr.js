@@ -1,0 +1,127 @@
+export const fr = {
+  localeName: "French",
+  commands: {
+    helpTitle: "Centre d'aide",
+    helpDescription:
+      "Bonjour, je suis Lunoloft ! Un bot Discord polyvalent pour Duet Night Abyss. \nBelow are some of my commands. For further help, join my [support server](https://discord.gg/bSwSRpKGxW).",
+    helpFooter: "Fabriqué avec amour par Meb @DNA Panel",
+    helpSectionCommission: "Covert Commission",
+    helpSectionCommissionValue:
+      "`/dna notify_add` - Abonnez-vous aux notifications de commission.\n`/dna notify_remove` - Supprimer un abonnement à une notification par identifiant.\n`/dna notify_list` - Lister vos abonnements aux notifications.\n`/dna set_channel` - **Admin**: Définir le canal pour l'intégration de la commission.\n`/dna language` - Sélectionner votre langue",
+    helpSectionProfile: "Profil et équipement",
+    helpSectionProfileValue: "bientôt...",
+  },
+  responses: {
+    guildOnly: "Veuillez utiliser cette commande sur un serveur.",
+    manageServerRequired: "Vous devez disposer de l'autorisation « Gérer le serveur » pour effectuer cette opération.",
+    ownerOnly: "Owner-only command.",
+    channelInvalid: "Veuillez choisir un canal de texte ou d'annonce.",
+    refreshing: "Actualisation...",
+    refreshComplete: "Actualisation terminée.",
+    channelSet: "Chaîne réglée sur <#{{channelId}}>. L'intégration est en ligne.",
+    notifyChannelSet: "Canal de notification défini sur <#{{channelId}}>.",
+    subscribed: "Abonné avec l'identifiant {{id}}.",
+    noSubscriptions: "Vous n'avez encore aucun abonnement.",
+    removed: "se désabonner {{id}}.",
+    postFailed:
+      "Je n'ai pas l'autorisation de publier dans ce canal. Veuillez m'accorder les autorisations « Afficher le canal », « Envoyer des messages » et « Intégrer des liens ».",
+    notFound: "Introuvable.",
+    languagePrompt:
+      "Astuce : sélectionner votre langue avec `/dna language` pour obtenir des réponses localisées.",
+    languageSet:
+      "Sélectionner ta langue {{language}}. Remarque : la langue de l'interface utilisateur Discord est distincte et contrôle les traductions des étiquettes de commande.",
+    unknownCommand: "Commande inconnue.",
+  },
+  options: {
+    setChannel: {
+      channelDesc: "Poster dans un canal",
+      regionDesc: "Limiter à une seule région (facultatif)",
+      regionAll: "Toutes les régions",
+    },
+    notifyAdd: {
+      regionDesc: "Région à surveiller",
+      categoryDesc: "Catégorie à surveiller",
+      missionDesc: "Mission à accomplir",
+      category2Desc: "Deuxième catégorie à surveiller (facultatif)",
+      mission2Desc: "Deuxième mission (facultatif)",
+      mission3Desc: "Troisième mission (facultatif)",
+      mission4Desc: "Quatrième mission (facultatif)",
+      mission5Desc: "Cinquième mission (facultatif)",
+    },
+    notifyRemove: {
+      idDesc: "Abonnez-vous à un id.",
+    },
+    language: {
+      languageDesc: "Sélectionner votre langue",
+    },
+  },
+  subcommands: {
+    setChannel: {
+      name: "set_channel",
+      desc: "Admin: définir le canal pour l'intégration de la commission",
+    },
+    refresh: {
+      name: "actualiser",
+      desc: "Admin : forcer une actualisation immédiate",
+    },
+    notifyAdd: {
+      name: "notify_add",
+      desc: "Abonnez-vous aux notifications de commission.",
+    },
+    notifyList: {
+      name: "notify_remove",
+      desc: "Lister vos abonnements aux notifications.",
+    },
+    notifyRemove: {
+      name: "notify_remove",
+      desc: "Supprimer un abonnement à une notification par identifiant",
+    },
+    help: {
+      name: "assistance",
+      desc: "Afficher les informations d'aide du bot",
+    },
+    language: {
+      name: "langue",
+      desc: "Sélectionner votre langue",
+    },
+  },
+  embed: {
+    authorName: "Lunoloft - Covert Commission",
+    notifyListTitle: "Abonnements aux notifications",
+    notifyListDescription: "Abonnements a {{user}}",
+    notifyTitle: "Covert Commission Actuel",
+    notifyFooter: "NotifyID: {{id}}",
+    notifyDeliveryDm: "DM",
+    notifyCategoryLabel: "Catégories",
+    notifyMissionLabel: "Missions",
+    notifyDeliveryLabel: "Livraison",
+    notifyIn: "Dans",
+    youLabel: "Vous",
+    allLabel: "Tous",
+    anyLabel: "Tout",
+    soonLabel: "bientôt...",
+    commissionHeader: "Current Covert Commission",
+    commissionCharacter: "Personnage",
+    commissionWeapon: "Arme",
+    commissionWedge: "Cale démoniaque",
+    regionAsia: "ASIA",
+    regionAmerica: "AMÉRIQUE",
+    regionEurope: "EUROPE",
+    regionHmt: "HMT",
+    regionSea: "SEA",
+  },
+  missions: {
+    Termination: "Termination",
+    Escort: "Escort",
+    Capture: "Capture",
+    Excavation: "Fouille",
+    Hedge: "Hedge",
+    Exploration: "Exploration",
+    Mediation: "Médiation",
+    Expulsion: "Expulsion",
+    Dismantle: "Démanteler",
+    Defense: "Défense",
+    Defence: "Défense",
+    Relocation: "Relocation",
+  },
+};

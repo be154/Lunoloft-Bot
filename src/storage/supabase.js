@@ -1,0 +1,233 @@
+import { createClient } from "@supabase/supabase-js";
+import { config } from "../config.js";
+
+const TABLES = {
+  guildConfig: "guild_config",
+  notificationChannels: "notification_channels",
+  notificationSubscriptions: "notification_subscriptions",
+  userPrefs: "user_prefs",
+};
+
+function assertConfigured() {
+  if (!config.supabase.url || !config.supabase.serviceRoleKey) {
+    throw new Error("Supabase credentials are missing.");
+  }
+}
+
+function getClient() {
+  assertConfigured();
+  return createClient(config.supabase.url, config.supabase.serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+}
+
+function toSubscription(row) {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    region: row.region,
+    categories: row.categories ?? [],
+    missions: row.missions ?? [],
+    lastNotifiedHash: row.last_notified_hash,
+    delivery: row.delivery ?? "dm",
+  };
+}
+
+async function requireResult(result) {
+  if (result.error) {
+    console.error("Supabase error:", result.error);
+    throw result.error;
+  }
+  return result.data;
+}
+
+export async function setGuildChannel(
+  guildId,
+  channelId,
+  displayLocale,
+  regionFilter
+) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.guildConfig)
+    .upsert(
+      {
+        guild_id: guildId,
+        channel_id: channelId,
+        display_locale: displayLocale ?? null,
+        region_filter: regionFilter ?? null,
+      },
+      { onConflict: "guild_id" }
+    )
+    .select("guild_id")
+    .single();
+  await requireResult(result);
+}
+
+export async function setGuildMessage(
+  guildId,
+  channelId,
+  messageId,
+  displayLocale,
+  regionFilter
+) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.guildConfig)
+    .upsert(
+      {
+        guild_id: guildId,
+        channel_id: channelId,
+        message_id: messageId,
+        display_locale: displayLocale ?? null,
+        region_filter: regionFilter ?? null,
+      },
+      { onConflict: "guild_id" }
+    )
+    .select("guild_id")
+    .single();
+  await requireResult(result);
+}
+
+export async function getGuildConfigs() {
+  const client = getClient();
+  const result = await client.from(TABLES.guildConfig).select("*");
+  if (result.error) throw result.error;
+  return result.data ?? [];
+}
+
+export async function setNotificationChannel(guildId, channelId) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationChannels)
+    .upsert(
+      {
+        guild_id: guildId,
+        channel_id: channelId,
+      },
+      { onConflict: "guild_id" }
+    )
+    .select("guild_id")
+    .single();
+  await requireResult(result);
+}
+
+export async function addSubscription(payload) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .insert({
+      guild_id: payload.guildId,
+      user_id: payload.userId,
+      region: payload.region,
+      categories: payload.categories ?? [],
+      missions: payload.missions ?? [],
+      last_notified_hash: null,
+      delivery: payload.delivery ?? "dm",
+    })
+    .select("id")
+    .single();
+  if (result.error) throw result.error;
+  return {
+    id: result.data.id,
+    ...payload,
+    lastNotifiedHash: null,
+    delivery: payload.delivery ?? "dm",
+  };
+}
+
+export async function listSubscriptions(guildId, userId) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .select("*")
+    .eq("guild_id", guildId)
+    .eq("user_id", userId)
+    .order("id", { ascending: true });
+  if (result.error) throw result.error;
+  return (result.data ?? []).map(toSubscription);
+}
+
+export async function listSubscriptionsForUser(userId) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .select("*")
+    .eq("user_id", userId)
+    .order("id", { ascending: true });
+  if (result.error) throw result.error;
+  return (result.data ?? []).map(toSubscription);
+}
+
+export async function getAllSubscriptions() {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .select("*")
+    .order("id", { ascending: true });
+  if (result.error) throw result.error;
+  return (result.data ?? []).map(toSubscription);
+}
+
+export async function updateSubscriptionHash(id, hash) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .update({ last_notified_hash: hash })
+    .eq("id", id)
+    .select("id")
+    .single();
+  await requireResult(result);
+}
+
+export async function removeSubscription(guildId, userId, id) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .delete()
+    .eq("id", id)
+    .eq("guild_id", guildId)
+    .eq("user_id", userId)
+    .select("id");
+  const data = await requireResult(result);
+  return (data ?? []).length > 0;
+}
+
+export async function removeSubscriptionForUser(userId, id) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id");
+  const data = await requireResult(result);
+  return (data ?? []).length > 0;
+}
+
+export async function setUserLanguage(userId, language) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.userPrefs)
+    .upsert(
+      {
+        user_id: userId,
+        language,
+      },
+      { onConflict: "user_id" }
+    )
+    .select("user_id")
+    .single();
+  await requireResult(result);
+}
+
+export async function getUserLanguage(userId) {
+  const client = getClient();
+  const result = await client
+    .from(TABLES.userPrefs)
+    .select("language")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (result.error) throw result.error;
+  return result.data?.language ?? null;
+}

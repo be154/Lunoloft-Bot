@@ -1,0 +1,21 @@
+{
+  "name": "lunoloft-bot",
+  "version": "1.0.0",
+  "description": "Lunoloft Bot - Discord bot that reports Duet Night Abyss covert commissions",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate:sqlite": "node tools/migrate_sqlite_to_supabase.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "discord.js": "^14.11.0",
+    "dotenv": "^10.0.0",
+    "node-fetch": "^3.3.1",
+    "sql.js": "^1.10.3"
+  }
+}
