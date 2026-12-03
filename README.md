@@ -1,29 +1,107 @@
-# Lunoloft Bot
+<div align="center">
 
-A lightweight Discord bot that posts **Duet Night Abyss** hourly covert commissions across **ASIA / HMT / SEA**, **America**, and **Europe**, with personalized DM alerts and multi-language support.
+<img src="./assets/banner.svg" alt="Lunoloft Bot Banner" width="840" />
 
-## Features
+<br/>
 
-- **Hourly Commission Board**: Updates server embed panels via webhooks 35-40s past each hour (with automatic stale-cache re-check).
-- **DM Alerts**: Subscribe to specific regions, categories (`Character`, `Weapon`, `Demon Wedge`), and mission types.
-- **Auto-Refreshing Tokens**: Renews Lunoloft API tokens automatically via `refreshToken` on schedule and on auth errors.
-- **8 Languages**: English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Русский.
+[![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Tests](https://img.shields.io/badge/Tests-node%3Atest-0EA5E9?style=for-the-badge&logo=checkmarx&logoColor=white)](#-quick-start)
 
-## Quick Start
+**Hourly covert commission boards and personalized DM alerts for *Duet Night Abyss*, built for low-latency multi-guild scale.**
 
-1. **Install dependencies** (Node.js 24+ recommended):
+[Features](#-features) · [Architecture](#-architecture) · [Commands](#-commands) · [Quick Start](#-quick-start)
 
-```bash
-pnpm install
+</div>
+
+---
+
+## ✨ Features
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>⏱️ Drift-Free Hourly Sync</strong><br/>
+      Polls 35-40s past each hour with a single 15s stale-cache re-check so servers never receive last hour's rotation.
+    </td>
+    <td width="50%">
+      <strong>🔔 Rate-Limited DM Alerts</strong><br/>
+      Matches user subscriptions by region, category, and mission type, and auto-prunes subscriptions after 3 consecutive delivery failures.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>🔑 Self-Refreshing Lunoloft Auth</strong><br/>
+      Supports <code>refreshToken</code> exchange, proactive 10-day renewal, reactive auth retry, and owner DM fallback alerts.
+    </td>
+    <td width="50%">
+      <strong>🌐 8-Language Localization</strong><br/>
+      Full slash-command and embed translations for EN, 简体中文, 繁體中文, 日本語, 한국어, ES, FR, and RU.
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    S["Hourly Scheduler (+35-40s + 15s re-check)"] --> API["Lunoloft API Client"]
+    Auth["Token Auto-Refresh (refreshToken)"] --> API
+    API --> Board["Webhook Embed Updater (200+ Guilds)"]
+    API --> Match["Subscription Matcher"]
+    Match --> Queue["Rate-Limited DM Queue"]
+    Queue -->|Sent / Prune >= 3 Fails| DB[("Supabase PostgreSQL")]
+    Board --> DB
 ```
 
-2. **Configure environment**:
+**Design highlights:**
+- **Webhook Reclamation**: On cold start with an empty local webhook cache, reclaims existing bot webhooks per channel to avoid duplicates.
+- **Resilient Delivery Queue**: Handles Discord DM permission blocks (`50007` / `50278`) and network errors cleanly, resetting `fail_count` on success and pruning dead subscriptions after 3 consecutive failures.
+- **Unified Regional Coverage**: Tracks **ASIA / HMT / SEA** (unified into `asia`), **America**, and **Europe**.
 
-Copy `.env.example` to `.env` and fill in your `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_OWNER_ID`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.
+---
 
-3. **Set up Supabase tables**:
+## 🎮 Commands
 
-Run this in your Supabase SQL Editor:
+| Command | Access | Description |
+| :--- | :--- | :--- |
+| `/dna commissions` | Everyone | View live covert commissions in a private ephemeral reply |
+| `/dna notify_add` | Everyone | Subscribe to DM alerts by `region`, `category`, and `mission` |
+| `/dna notify_list` | Everyone | List all active subscriptions with IDs (auto-chunked over 25 fields) |
+| `/dna notify_remove` | Everyone | Remove one of your subscriptions by ID |
+| `/dna language` | Everyone | Change your personal response language |
+| `/dna help` | Everyone | Open interactive guide and command overview |
+| `/dna set_channel` | Server Admin | Pin and auto-update a live commission board in a channel |
+| `/dna refresh` | Owner | Trigger immediate embed refresh and alert dispatch |
+| `/dna tp` | Owner | Manually run the DM notification pass |
+| `/dna token_status` | Owner | Inspect per-region token age, `refreshToken`, and `devCode` health |
+
+---
+
+## 🚀 Quick Start
+
+```bash
+# 1. Install dependencies (Node.js 24+ recommended)
+pnpm install
+
+# 2. Configure environment variables
+cp .env.example .env
+
+# 3. Sign in to Lunoloft regions (saves token + refreshToken locally in data/region-tokens.json)
+pnpm run token:login
+
+# 4. Run unit tests & start the bot
+pnpm test
+pnpm start
+```
+
+<details>
+<summary><strong>🗄️ Supabase Schema (Click to expand)</strong></summary>
+
+Run the following SQL in your Supabase SQL Editor:
 
 ```sql
 create table if not exists guild_config (
@@ -60,29 +138,10 @@ create table if not exists user_prefs (
 );
 ```
 
-4. **Sign in to Lunoloft regions** (stores `token` + `refreshToken` in `data/region-tokens.json`):
+</details>
 
-```bash
-pnpm run token:login
-```
+---
 
-5. **Run the bot**:
-
-```bash
-pnpm start
-```
-
-## Commands
-
-| Command | Scope | Description |
-| --- | --- | --- |
-| `/dna commissions` | Everyone | View current covert commissions privately |
-| `/dna notify_add` | Everyone | Subscribe to DM alerts (`region`, `category`, `mission`) |
-| `/dna notify_list` | Everyone | View your active DM subscriptions |
-| `/dna notify_remove` | Everyone | Remove a subscription by ID |
-| `/dna language` | Everyone | Set bot response language |
-| `/dna help` | Everyone | Show help center |
-| `/dna set_channel` | Server Admin | Pin live commission embed to a channel |
-| `/dna refresh` | Owner | Force immediate refresh of embeds & alerts |
-| `/dna tp` | Owner | Manually trigger DM notifications |
-| `/dna token_status` | Owner | Check region token age and auto-refresh status |
+<div align="center">
+  <sub>Built with ❤️ for the <strong>Duet Night Abyss</strong> community</sub>
+</div>
