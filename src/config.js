@@ -58,6 +58,7 @@ export const config = {
     dmIntervalMs: 250,
     dmConcurrency: 5,
     dmMaxRetries: 3,
+    maxConsecutiveFailures: 3,
     skipNotificationsOnStartup: true,
   },
   i18n: {

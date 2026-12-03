@@ -6,7 +6,10 @@ import {
   computeNextHourlyDelayMs,
   findStaleRegions,
 } from "../src/scheduler.js";
-import { findMatchingSubscriptions } from "../src/notifications.js";
+import {
+  computeDeliveryActions,
+  findMatchingSubscriptions,
+} from "../src/notifications.js";
 import { buildCommissionEmbed } from "../src/embeds/commissionEmbed.js";
 import { buildNotificationListEmbeds } from "../src/embeds/notificationListEmbed.js";
 import { dnaCommand, handleDnaCommand } from "../src/commands/dna.js";
@@ -262,4 +265,45 @@ test("lunoloft helpers detect auth failures, decode JWT created, and summarize c
     { label: "Weapon", missions: ["Defence ∞"] },
     { label: "Demon Wedge", missions: ["Hedge"] },
   ]);
+});
+
+test("computeDeliveryActions resets fail_count on send and prunes after 3 consecutive failures", () => {
+  const userBuckets = new Map([
+    [
+      "u-sent",
+      { subUpdates: [{ id: 10, hash: "h1", prevFailCount: 2 }] },
+    ],
+    [
+      "u-warn",
+      { subUpdates: [{ id: 11, hash: "h2", prevFailCount: 1 }] },
+    ],
+    [
+      "u-prune-blocked",
+      { subUpdates: [{ id: 12, hash: "h3", prevFailCount: 2 }] },
+    ],
+    [
+      "u-prune-failed",
+      { subUpdates: [{ id: 13, hash: "h4", prevFailCount: 2 }] },
+    ],
+  ]);
+  const outcomes = new Map([
+    ["u-sent", "sent"],
+    ["u-warn", "blocked"],
+    ["u-prune-blocked", "blocked"],
+    ["u-prune-failed", "failed"],
+  ]);
+
+  const { updates, deleteIds, prunedUsers } = computeDeliveryActions({
+    userBuckets,
+    outcomes,
+    maxConsecutiveFailures: 3,
+    countFailures: true,
+  });
+
+  assert.deepEqual(updates, [
+    { id: 10, lastNotifiedHash: "h1", failCount: 0 },
+    { id: 11, failCount: 2, lastNotifiedHash: "h2" },
+  ]);
+  assert.deepEqual(deleteIds, [12, 13]);
+  assert.equal(prunedUsers.length, 2);
 });

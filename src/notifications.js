@@ -176,3 +176,65 @@ export function findMatchingSubscriptions({
 
   return matches;
 }
+
+/**
+ * Determine DB updates and deletions after a DM batch finishes.
+ * Subscriptions with >= maxConsecutiveFailures consecutive failed/blocked deliveries are pruned.
+ */
+export function computeDeliveryActions({
+  userBuckets,
+  outcomes,
+  maxConsecutiveFailures = 3,
+  countFailures = true,
+}) {
+  const updates = [];
+  const deleteIds = [];
+  const prunedUsers = [];
+
+  for (const [userId, bucket] of userBuckets.entries()) {
+    const outcome = outcomes.get(userId);
+    if (outcome === "sent") {
+      for (const item of bucket.subUpdates) {
+        updates.push({
+          id: item.id,
+          lastNotifiedHash: item.hash,
+          failCount: 0,
+        });
+      }
+      continue;
+    }
+
+    if (outcome !== "blocked" && outcome !== "failed") {
+      continue;
+    }
+
+    if (!countFailures) {
+      if (outcome === "blocked") {
+        for (const item of bucket.subUpdates) {
+          updates.push({ id: item.id, lastNotifiedHash: item.hash });
+        }
+      }
+      continue;
+    }
+
+    let prunedForUser = 0;
+    for (const item of bucket.subUpdates) {
+      const nextFailCount = (item.prevFailCount ?? 0) + 1;
+      if (nextFailCount >= maxConsecutiveFailures) {
+        deleteIds.push(item.id);
+        prunedForUser += 1;
+      } else {
+        updates.push({
+          id: item.id,
+          failCount: nextFailCount,
+          ...(outcome === "blocked" ? { lastNotifiedHash: item.hash } : {}),
+        });
+      }
+    }
+    if (prunedForUser > 0) {
+      prunedUsers.push({ userId, outcome, count: prunedForUser });
+    }
+  }
+
+  return { updates, deleteIds, prunedUsers };
+}

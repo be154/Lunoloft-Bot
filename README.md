@@ -47,6 +47,7 @@ create table if not exists notification_subscriptions (
   categories jsonb not null default '[]'::jsonb,
   missions jsonb not null default '[]'::jsonb,
   last_notified_hash text,
+  fail_count integer not null default 0,
   delivery text not null default 'dm'
 );
 

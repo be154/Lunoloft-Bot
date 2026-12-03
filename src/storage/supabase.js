@@ -38,6 +38,7 @@ function toSubscription(row) {
     categories: row.categories ?? [],
     missions: row.missions ?? [],
     lastNotifiedHash: row.last_notified_hash,
+    failCount: Number.isFinite(row.fail_count) ? row.fail_count : 0,
     delivery: row.delivery ?? "dm",
   };
 }
@@ -188,6 +189,73 @@ export async function updateSubscriptionHash(id, hash) {
     .select("id")
     .single();
   await requireResult(result);
+}
+
+let failCountColumnSupported = true;
+const memoryFailCounts = new Map();
+
+export function getEffectiveFailCount(sub) {
+  if (!failCountColumnSupported) {
+    return memoryFailCounts.get(sub.id) ?? 0;
+  }
+  return sub.failCount ?? 0;
+}
+
+export async function updateSubscriptionDelivery(
+  id,
+  { lastNotifiedHash, failCount },
+) {
+  const client = getClient();
+  const patch = {};
+  if (lastNotifiedHash !== undefined) {
+    patch.last_notified_hash = lastNotifiedHash;
+  }
+  if (failCount !== undefined) {
+    if (failCountColumnSupported) {
+      patch.fail_count = failCount;
+    } else {
+      memoryFailCounts.set(id, failCount);
+    }
+  }
+  if (Object.keys(patch).length === 0) return;
+
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .update(patch)
+    .eq("id", id)
+    .select("id")
+    .single();
+
+  if (result.error?.code === "42703" && "fail_count" in patch) {
+    failCountColumnSupported = false;
+    memoryFailCounts.set(id, failCount);
+    delete patch.fail_count;
+    if (Object.keys(patch).length === 0) return;
+    const retry = await client
+      .from(TABLES.notificationSubscriptions)
+      .update(patch)
+      .eq("id", id)
+      .select("id")
+      .single();
+    await requireResult(retry);
+    return;
+  }
+  await requireResult(result);
+}
+
+export async function deleteSubscriptionsByIds(ids) {
+  if (!ids || ids.length === 0) return 0;
+  for (const id of ids) {
+    memoryFailCounts.delete(id);
+  }
+  const client = getClient();
+  const result = await client
+    .from(TABLES.notificationSubscriptions)
+    .delete()
+    .in("id", ids)
+    .select("id");
+  const data = await requireResult(result);
+  return (data ?? []).length;
 }
 
 export async function removeSubscription(guildId, userId, id) {

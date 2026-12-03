@@ -26,7 +26,9 @@ import {
   getAllSubscriptions,
   listSubscriptionsForUser as dbListSubscriptionsForUser,
   removeSubscriptionForUser as dbRemoveSubscriptionForUser,
-  updateSubscriptionHash,
+  updateSubscriptionDelivery,
+  deleteSubscriptionsByIds,
+  getEffectiveFailCount,
   setUserLanguage as dbSetUserLanguage,
   getUserLanguage as dbGetUserLanguage,
 } from "./storage/supabase.js";
@@ -41,7 +43,10 @@ import {
 } from "./api/lunoloft.js";
 import { buildCommissionEmbed } from "./embeds/commissionEmbed.js";
 import { dnaCommand, handleDnaCommand } from "./commands/dna.js";
-import { findMatchingSubscriptions } from "./notifications.js";
+import {
+  computeDeliveryActions,
+  findMatchingSubscriptions,
+} from "./notifications.js";
 import {
   buildNotificationPingEmbed,
   buildNotificationContentLine,
@@ -884,7 +889,7 @@ async function runNotifications(regionSummaries, options = {}) {
           locale: userLocale,
           lines: [],
           embeds: [],
-          hashUpdates: [],
+          subUpdates: [],
         };
         userBuckets.set(userId, bucket);
       }
@@ -912,9 +917,10 @@ async function runNotifications(regionSummaries, options = {}) {
             locale: bucket.locale,
           }),
         );
-        bucket.hashUpdates.push({
+        bucket.subUpdates.push({
           id: sub.id,
           hash: match.snapshotHash,
+          prevFailCount: getEffectiveFailCount(sub),
         });
       }
     }
@@ -933,7 +939,13 @@ async function runNotifications(regionSummaries, options = {}) {
 
   if (batch.length === 0) {
     console.log("[Notify] No new notifications.");
-    return { matchedCount: 0, sentCount: 0, blockedCount: 0, failedCount: 0 };
+    return {
+      matchedCount: 0,
+      sentCount: 0,
+      blockedCount: 0,
+      failedCount: 0,
+      prunedCount: 0,
+    };
   }
 
   console.log(
@@ -944,18 +956,32 @@ async function runNotifications(regionSummaries, options = {}) {
   dmQueue.enqueueBatch(batch);
   const result = await dmQueue.flush();
 
-  const updatesToPersist = [];
-  for (const [userId, bucket] of userBuckets.entries()) {
-    const outcome = result.outcomes.get(userId);
-    if (outcome === "sent" || outcome === "blocked") {
-      updatesToPersist.push(...bucket.hashUpdates);
-    }
+  const maxConsecutiveFailures =
+    config.notifications.maxConsecutiveFailures ?? 3;
+  const { updates, deleteIds, prunedUsers } = computeDeliveryActions({
+    userBuckets,
+    outcomes: result.outcomes,
+    maxConsecutiveFailures,
+    countFailures: options.ignoreLastNotified !== true,
+  });
+
+  if (updates.length > 0) {
+    await pooled(updates, 10, (u) =>
+      updateSubscriptionDelivery(u.id, {
+        lastNotifiedHash: u.lastNotifiedHash,
+        failCount: u.failCount,
+      }),
+    );
   }
 
-  if (updatesToPersist.length > 0) {
-    await pooled(updatesToPersist, 10, (u) =>
-      updateSubscriptionHash(u.id, u.hash),
-    );
+  let prunedCount = 0;
+  if (deleteIds.length > 0) {
+    prunedCount = await deleteSubscriptionsByIds(deleteIds);
+    for (const info of prunedUsers) {
+      console.warn(
+        `[Notify] Pruned ${info.count} subscription(s) for user=${info.userId} after ${maxConsecutiveFailures} consecutive DM failures (${info.outcome})`,
+      );
+    }
   }
 
   return {
@@ -963,6 +989,7 @@ async function runNotifications(regionSummaries, options = {}) {
     sentCount: result.sent,
     blockedCount: result.blocked,
     failedCount: result.failed,
+    prunedCount,
   };
 }
 
