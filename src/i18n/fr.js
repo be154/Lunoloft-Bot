@@ -1,9 +1,9 @@
-export const fr = {
+﻿export const fr = {
   localeName: "French",
   commands: {
     helpTitle: "Centre d'aide",
     helpDescription:
-      "Bonjour, je suis Lunoloft ! Un bot Discord polyvalent pour Duet Night Abyss. \nBelow are some of my commands. For further help, join my [support server](https://discord.gg/bSwSRpKGxW).",
+      "Bonjour, je suis Lunoloft ! Un bot Discord polyvalent pour Duet Night Abyss. \nBelow are some of my commands. For further help, join my [support server](https://discord.gg/WpzkRKFqA6).",
     helpFooter: "Fabriqué avec amour par Meb @DNA Panel",
     helpSectionCommission: "Covert Commission",
     helpSectionCommissionValue:

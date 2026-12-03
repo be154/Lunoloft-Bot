@@ -374,11 +374,38 @@ function getWebhookConfig(channelId) {
   return channelWebhooks[channelId] ?? null;
 }
 
+async function syncWebhookAvatarIfNeeded(channelId, wc, entry, desiredName, desiredAvatar) {
+  if (!desiredAvatar || entry?.avatarSynced === desiredAvatar) {
+    return entry?.avatarSynced ?? null;
+  }
+  try {
+    await wc.edit({ name: desiredName, avatar: desiredAvatar });
+    return desiredAvatar;
+  } catch {
+    return entry?.avatarSynced ?? null;
+  }
+}
+
 async function ensureChannelWebhook(channel) {
+  const desiredName = config.webhook?.name ?? client.user?.username ?? "Lunoloft";
+  const desiredAvatar =
+    config.webhook?.avatarUrl ?? client.user?.displayAvatarURL() ?? null;
   const existing = getWebhookConfig(channel.id);
   if (existing?.id && existing?.token) {
+    const wc = new WebhookClient({ id: existing.id, token: existing.token });
+    const synced = await syncWebhookAvatarIfNeeded(
+      channel.id,
+      wc,
+      existing,
+      desiredName,
+      desiredAvatar,
+    );
+    if (synced && synced !== existing.avatarSynced) {
+      channelWebhooks[channel.id] = { ...existing, avatarSynced: synced };
+      await saveWebhooks();
+    }
     return {
-      client: new WebhookClient({ id: existing.id, token: existing.token }),
+      client: wc,
       status: "ready",
     };
   }
@@ -401,7 +428,19 @@ async function ensureChannelWebhook(channel) {
         (a, b) => (a.createdTimestamp ?? 0) - (b.createdTimestamp ?? 0),
       );
       const ours = sorted[0];
-      channelWebhooks[channel.id] = { id: ours.id, token: ours.token };
+      const wc = new WebhookClient({ id: ours.id, token: ours.token });
+      const avatarSynced = await syncWebhookAvatarIfNeeded(
+        channel.id,
+        wc,
+        existing,
+        desiredName,
+        desiredAvatar,
+      );
+      channelWebhooks[channel.id] = {
+        id: ours.id,
+        token: ours.token,
+        ...(avatarSynced ? { avatarSynced } : {}),
+      };
       await saveWebhooks();
       console.log(
         `[Embeds] Reclaimed existing webhook for channel=${channel.id}`,
@@ -412,7 +451,7 @@ async function ensureChannelWebhook(channel) {
       }
 
       return {
-        client: new WebhookClient({ id: ours.id, token: ours.token }),
+        client: wc,
         status: "reclaimed",
       };
     }
@@ -420,11 +459,15 @@ async function ensureChannelWebhook(channel) {
     // Fall through to create
   }
 
-  const name = config.webhook?.name ?? client.user?.username ?? "Lunoloft";
-  const avatar =
-    config.webhook?.avatarUrl ?? client.user?.displayAvatarURL() ?? null;
-  const webhook = await channel.createWebhook({ name, avatar });
-  channelWebhooks[channel.id] = { id: webhook.id, token: webhook.token };
+  const webhook = await channel.createWebhook({
+    name: desiredName,
+    avatar: desiredAvatar,
+  });
+  channelWebhooks[channel.id] = {
+    id: webhook.id,
+    token: webhook.token,
+    ...(desiredAvatar ? { avatarSynced: desiredAvatar } : {}),
+  };
   await saveWebhooks();
   return {
     client: new WebhookClient({ id: webhook.id, token: webhook.token }),
@@ -673,6 +716,8 @@ async function _postOrUpdateEmbed(
 
     try {
       const sent = await webhookInfo.client.send({
+        ...(config.webhook?.name ? { username: config.webhook.name } : {}),
+        ...(config.webhook?.avatarUrl ? { avatarURL: config.webhook.avatarUrl } : {}),
         embeds: [embed],
         allowedMentions: { parse: [] },
       });

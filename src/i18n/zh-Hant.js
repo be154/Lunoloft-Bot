@@ -1,9 +1,9 @@
-export const zhHant = {
+﻿export const zhHant = {
   localeName: "繁體中文",
   commands: {
     helpTitle: "幫助中心",
     helpDescription:
-      "你好，我是 Lunoloft！一款用於《二重螺旋》的多功能 Discord 機器人。\n以下是我的部分指令。如需更多幫助，請加入[支援伺服器](https://discord.gg/bSwSRpKGxW)。",
+      "你好，我是 Lunoloft！一款用於《二重螺旋》的多功能 Discord 機器人。\n以下是我的部分指令。如需更多幫助，請加入[支援伺服器](https://discord.gg/WpzkRKFqA6)。",
     helpFooter: "由 Meb @DNA Panel 用愛發電製作",
     helpSectionCommission: "委託密函",
     helpSectionCommissionValue:

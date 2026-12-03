@@ -37,16 +37,21 @@ export const config = {
   },
   embed: {
     authorName: "Lunoloft - Covert Commission",
-    authorIcon: "https://i.postimg.cc/RVV0Sm3G/jiaojiaojiao.png",
-    authorUrl: "https://discord.gg/BZdBU5ESRu",
-    thumbnail: "https://i.postimg.cc/C5vSBZBS/T-Entrance-Walnut.png",
-    footerIcon: "https://i.postimg.cc/RVV0Sm3G/jiaojiaojiao.png",
+    authorIcon:
+      "https://raw.githubusercontent.com/be154/Lunoloft-Bot/main/assets/branding/bot-avatar.png",
+    authorUrl: "https://discord.gg/WpzkRKFqA6",
+    thumbnail:
+      "https://raw.githubusercontent.com/be154/Lunoloft-Bot/main/assets/branding/bot-avatar.png",
+    footerIcon:
+      "https://raw.githubusercontent.com/be154/Lunoloft-Bot/main/assets/branding/bot-avatar.png",
     footerText: "Last Updated",
     color: 16777215,
   },
   webhook: {
-    name: process.env.WEBHOOK_NAME,
-    avatarUrl: process.env.WEBHOOK_AVATAR_URL,
+    name: process.env.WEBHOOK_NAME || "Lunoloft",
+    avatarUrl:
+      process.env.WEBHOOK_AVATAR_URL ||
+      "https://raw.githubusercontent.com/be154/Lunoloft-Bot/main/assets/branding/bot-avatar.png",
   },
   scheduler: {
     // Wait 35s past the hour (with up to +5s jitter) so upstream commission cache has rotated

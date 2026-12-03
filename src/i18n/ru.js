@@ -1,9 +1,9 @@
-export const ru = {
+﻿export const ru = {
   localeName: "Russian",
   commands: {
     helpTitle: "Центр помощи",
     helpDescription:
-      "Привет, это Lunoloft! Многозадачный Discord-бот для Duet Night Abyss. \nНиже приведены некоторые из моих команд. Для дополнительной помощи присоединяйтесь к моему [серверу поддержки](https://discord.gg/bSwSRpKGxW).",
+      "Привет, это Lunoloft! Многозадачный Discord-бот для Duet Night Abyss. \nНиже приведены некоторые из моих команд. Для дополнительной помощи присоединяйтесь к моему [серверу поддержки](https://discord.gg/WpzkRKFqA6).",
     helpFooter: "Сделано с любовью от Meb @DNA Panel",
     helpSectionCommission: "Тайные поручения",
     helpSectionCommissionValue:

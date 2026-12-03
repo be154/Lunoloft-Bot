@@ -1,9 +1,9 @@
-export const ko = {
+﻿export const ko = {
   localeName: "한국어",
   commands: {
     helpTitle: "도움말 센터",
     helpDescription:
-      "안녕하세요, 저는 Lunoloft입니다! 듀엣 나이트 어비스를 위한 다목적 디스코드 봇 입니다. \nBelow 이것들은 제가 가진 명령어 중 일부입니다. 추가 도움이 필요하시면 [지원 서버](https://discord.gg/bSwSRpKGxW) 에 가입해 주세요",
+      "안녕하세요, 저는 Lunoloft입니다! 듀엣 나이트 어비스를 위한 다목적 디스코드 봇 입니다. \nBelow 이것들은 제가 가진 명령어 중 일부입니다. 추가 도움이 필요하시면 [지원 서버](https://discord.gg/WpzkRKFqA6) 에 가입해 주세요",
     helpFooter: "Meb @DNA Panel이 사랑으로 만들었습니다",
     helpSectionCommission: "의뢰 편지",
     helpSectionCommissionValue:

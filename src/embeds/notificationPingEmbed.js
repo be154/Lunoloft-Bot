@@ -7,7 +7,7 @@ import {
 } from "../i18n/index.js";
 
 const DEFAULT_THUMBNAIL =
-  "https://media.discordapp.net/attachments/1454700344109043863/1454700357388210331/aY4EUJ9.png?ex=6958a248&is=695750c8&hm=08f3731ec630f8bd7eccc36067ab31e63fa8810ff8601c2ec29c707fb766574f&=&format=webp&quality=lossless&width=288&height=288";
+  "https://raw.githubusercontent.com/be154/Lunoloft-Bot/main/assets/branding/bot-avatar.png";
 
 const LABEL_EMOJIS = {
   Character: "<:covert_character:1456549443531837441>",

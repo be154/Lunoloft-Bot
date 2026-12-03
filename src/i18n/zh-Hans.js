@@ -1,9 +1,9 @@
-export const zhHans = {
+﻿export const zhHans = {
   localeName: "简体中文",
   commands: {
     helpTitle: "帮助中心",
     helpDescription:
-      "你好，我是 Lunoloft！一款用于《二重螺旋》的多功能 Discord 机器人。\n以下是我的部分指令。如需更多帮助，请加入[支持服务器](https://discord.gg/bSwSRpKGxW)。",
+      "你好，我是 Lunoloft！一款用于《二重螺旋》的多功能 Discord 机器人。\n以下是我的部分指令。如需更多帮助，请加入[支持服务器](https://discord.gg/WpzkRKFqA6)。",
     helpFooter: "由 Meb @DNA Panel 用爱发电制作",
     helpSectionCommission: "委托密函",
     helpSectionCommissionValue:

@@ -1,9 +1,9 @@
-export const jp = {
+﻿export const jp = {
   localeName: "日本語",
   commands: {
     helpTitle: "ヘルプセンター",
     helpDescription:
-      "こんにちは、ルノロフトです！「デュエットナイトアビス」向けの多機能Discordボットです。\n以下はコマンド一覧です。詳細なサポートは[サポートサーバー](https://discord.gg/bSwSRpKGxW)に参加してください。",
+      "こんにちは、ルノロフトです！「デュエットナイトアビス」向けの多機能Discordボットです。\n以下はコマンド一覧です。詳細なサポートは[サポートサーバー](https://discord.gg/WpzkRKFqA6)に参加してください。",
     helpFooter: "DNA PanelのMebが愛を込めて作成",
     helpSectionCommission: "依頼密書",
     helpSectionCommissionValue:
