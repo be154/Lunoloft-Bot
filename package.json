@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Lunoloft Bot - Discord bot that reports Duet Night Abyss covert commissions",
   "type": "module",
+  "license": "MIT",
   "main": "src/index.js",
   "engines": {
     "node": ">=18"
