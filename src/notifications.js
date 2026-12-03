@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { normalizeMissionName } from "./api/lunoloft.js";
+import { normalizeRegionKey } from "./regions.js";
 import { en } from "./i18n/en.js";
 import { es } from "./i18n/es.js";
 import { fr } from "./i18n/fr.js";
@@ -20,11 +21,16 @@ function normalizeCategoryKey(value) {
   return (value || "").trim().toLowerCase();
 }
 
+const MISSION_SYNONYMS = new Map([["defence", "Defense"]]);
+
 function buildMissionAliases() {
   const aliases = new Map();
   for (const locale of LOCALES) {
     const missions = locale?.missions ?? {};
-    for (const [canonical, localized] of Object.entries(missions)) {
+    for (const [rawCanonical, localized] of Object.entries(missions)) {
+      const canonical =
+        MISSION_SYNONYMS.get(normalizeMissionName(rawCanonical)) ?? rawCanonical;
+      aliases.set(normalizeMissionName(rawCanonical), canonical);
       aliases.set(normalizeMissionName(canonical), canonical);
       if (typeof localized === "string") {
         aliases.set(normalizeMissionName(localized), canonical);
@@ -56,11 +62,18 @@ function buildCategoryAliases() {
 const MISSION_ALIASES = buildMissionAliases();
 const CATEGORY_ALIASES = buildCategoryAliases();
 
+function resolveCanonicalMission(name) {
+  if (!name) return null;
+  const key = normalizeMissionName(name);
+  const canonical = MISSION_ALIASES.get(key) ?? name;
+  return normalizeMissionName(canonical);
+}
+
 function buildCommissionMap(summary) {
   const map = {};
   for (const entry of summary) {
     map[entry.label] = entry.missions.map((mission) =>
-      normalizeMissionName(mission)
+      resolveCanonicalMission(mission),
     );
   }
   return map;
@@ -117,7 +130,9 @@ export function findMatchingSubscriptions({
   const matches = [];
 
   for (const sub of subscriptions) {
-    if (sub.region !== regionKey) continue;
+    if (normalizeRegionKey(sub.region) !== normalizeRegionKey(regionKey)) {
+      continue;
+    }
     const categories = normalizeCategories(sub.categories);
     const missions = normalizeMissions(sub.missions);
 

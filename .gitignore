@@ -10,6 +10,7 @@ node_modules/
 
 # Runtime data and logs
 data/
+data_test/
 logs/
 *.log
 npm-debug.log*

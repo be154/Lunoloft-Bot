@@ -104,11 +104,9 @@ export const ru = {
     commissionCharacter: "Персонаж",
     commissionWeapon: "Оружие",
     commissionWedge: "Клин",
-    regionAsia: "ASIA",
+    regionAsia: "ASIA / HMT / SEA",
     regionAmerica: "AMERICA",
     regionEurope: "EUROPE",
-    regionHmt: "HMT",
-    regionSea: "SEA",
   },
   missions: {
     Termination: "Устранение",

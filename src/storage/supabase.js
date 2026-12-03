@@ -8,6 +8,9 @@ const TABLES = {
   userPrefs: "user_prefs",
 };
 
+let cachedClient = null;
+let cachedKey = "";
+
 function assertConfigured() {
   if (!config.supabase.url || !config.supabase.serviceRoleKey) {
     throw new Error("Supabase credentials are missing.");
@@ -16,14 +19,20 @@ function assertConfigured() {
 
 function getClient() {
   assertConfigured();
-  return createClient(config.supabase.url, config.supabase.serviceRoleKey, {
-    auth: { persistSession: false },
-  });
+  const key = `${config.supabase.url}|${config.supabase.serviceRoleKey}`;
+  if (!cachedClient || cachedKey !== key) {
+    cachedClient = createClient(config.supabase.url, config.supabase.serviceRoleKey, {
+      auth: { persistSession: false },
+    });
+    cachedKey = key;
+  }
+  return cachedClient;
 }
 
 function toSubscription(row) {
   return {
     id: row.id,
+    guildId: row.guild_id,
     userId: row.user_id,
     region: row.region,
     categories: row.categories ?? [],
@@ -54,6 +63,7 @@ export async function setGuildChannel(
       {
         guild_id: guildId,
         channel_id: channelId,
+        message_id: null,
         display_locale: displayLocale ?? null,
         region_filter: regionFilter ?? null,
       },

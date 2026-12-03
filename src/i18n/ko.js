@@ -104,11 +104,9 @@ export const ko = {
     commissionCharacter: "캐릭터",
     commissionWeapon: "무기",
     commissionWedge: "악마의 쐐기",
-    regionAsia: "ASIA",
+    regionAsia: "ASIA / HMT / SEA",
     regionAmerica: "AMERICA",
-    regionEurope: "EUROPE",
-    regionHmt: "HMT",
-    regionSea: "SEA",
+    regionEurope: "EUROPE",
   },
   missions: {
     Termination: "퇴치",

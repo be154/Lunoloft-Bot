@@ -4,7 +4,7 @@ import path from "path";
 export async function readJson(filePath, fallback) {
   try {
     const raw = await fs.readFile(filePath, "utf8");
-    return JSON.parse(raw);
+    return JSON.parse(raw.replace(/^\uFEFF/, ""));
   } catch (error) {
     if (error.code === "ENOENT") {
       return fallback;

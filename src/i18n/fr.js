@@ -69,7 +69,7 @@ export const fr = {
       desc: "Abonnez-vous aux notifications de commission.",
     },
     notifyList: {
-      name: "notify_remove",
+      name: "notify_list",
       desc: "Lister vos abonnements aux notifications.",
     },
     notifyRemove: {
@@ -104,11 +104,9 @@ export const fr = {
     commissionCharacter: "Personnage",
     commissionWeapon: "Arme",
     commissionWedge: "Cale démoniaque",
-    regionAsia: "ASIA",
+    regionAsia: "ASIA / HMT / SEA",
     regionAmerica: "AMÉRIQUE",
     regionEurope: "EUROPE",
-    regionHmt: "HMT",
-    regionSea: "SEA",
   },
   missions: {
     Termination: "Termination",

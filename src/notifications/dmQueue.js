@@ -3,17 +3,22 @@ function sleep(ms) {
 }
 
 function withTimeout(promise, ms) {
+  let timer;
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error("DM timeout")), ms)),
-  ]);
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("DM timeout")), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
 }
+
+const BLOCKED_DM_CODES = new Set([50007, 50278]);
 
 /**
  * Concurrent DM queue with N parallel workers.
  *
  * Workers pull from a shared queue and each respect their own intervalMs
- * spacing, so effective throughput ≈ concurrency / intervalMs DMs per second.
+ * spacing, so effective throughput ~= concurrency / intervalMs DMs per second.
  *
  * Rate-limit (429) responses trigger per-worker back-off using the
  * Retry-After header from Discord.
@@ -35,11 +40,12 @@ export class DmQueue {
     this.sentCount = 0;
     this.failCount = 0;
     this.blockedCount = 0;
+    this.outcomes = new Map();
     this.batchStartedAt = null;
     this.batchSize = 0;
 
-    // Resolve when the current batch finishes (set by flush())
-    this._flushResolve = null;
+    // Resolve waiters when the current batch finishes (set by flush())
+    this._flushResolvers = [];
     // Interval for progress logging
     this._progressInterval = null;
   }
@@ -49,6 +55,7 @@ export class DmQueue {
    * `this.concurrency`.
    */
   enqueue(userId, payload) {
+    this._ensureBatchInitialized(1);
     this.queue.push({ userId, payload, attempt: 0 });
     this._spawnWorkers();
   }
@@ -59,6 +66,8 @@ export class DmQueue {
    * reflect the true total and workers can divide work evenly.
    */
   enqueueBatch(items) {
+    if (!items || items.length === 0) return;
+    this._ensureBatchInitialized(items.length);
     for (const { userId, payload } of items) {
       this.queue.push({ userId, payload, attempt: 0 });
     }
@@ -67,49 +76,58 @@ export class DmQueue {
 
   /**
    * Returns a promise that resolves once the queue is fully drained
-   * and all workers have exited.  Useful for callers that want to
-   * know when the batch is done (e.g. for logging).
+   * and all workers have exited, providing per-user delivery outcomes.
    */
   flush() {
     if (this.queue.length === 0 && this.activeWorkers === 0) {
-      return Promise.resolve();
+      return Promise.resolve({
+        sent: this.sentCount,
+        failed: this.failCount,
+        blocked: this.blockedCount,
+        outcomes: new Map(this.outcomes),
+      });
     }
     return new Promise((resolve) => {
-      this._flushResolve = resolve;
+      this._flushResolvers.push(resolve);
     });
+  }
+
+  _ensureBatchInitialized(addedCount) {
+    if (this.batchStartedAt === null) {
+      this.batchStartedAt = Date.now();
+      this.batchSize = addedCount;
+      this.sentCount = 0;
+      this.failCount = 0;
+      this.blockedCount = 0;
+      this.outcomes = new Map();
+      console.log(
+        `[DM] Batch starting: total=${this.batchSize} workers=${Math.min(this.concurrency, this.batchSize)}`,
+      );
+      this._progressInterval = setInterval(() => this._logProgress(), 5000);
+    } else {
+      this.batchSize += addedCount;
+    }
   }
 
   /** Spawn workers up to the concurrency cap. */
   _spawnWorkers() {
     while (this.activeWorkers < this.concurrency && this.queue.length > 0) {
       this.activeWorkers += 1;
-      if (this.batchStartedAt === null) {
-        this.batchStartedAt = Date.now();
-        this.batchSize = this.queue.length;
-        this.sentCount = 0;
-        this.failCount = 0;
-        this.blockedCount = 0;
-        console.log(
-          `[DM] Batch starting: total=${this.batchSize} workers=${Math.min(this.concurrency, this.batchSize)}`,
-        );
-        // Log progress every 5 seconds while the batch is running
-        this._progressInterval = setInterval(() => this._logProgress(), 5000);
-      }
       void this._worker();
     }
   }
 
-  /** Single worker loop – pulls items until the queue is empty. */
+  /** Single worker loop - pulls items until the queue is empty. */
   async _worker() {
     try {
       while (this.queue.length > 0) {
         const item = this.queue.shift();
-        if (!item) break; // race guard
+        if (!item) break;
         try {
           await this._send(item);
         } catch (error) {
-          // Catch-all so the worker never dies unexpectedly
           this.failCount += 1;
+          this.outcomes.set(item.userId, "failed");
           console.warn(
             `[DM] Unexpected error: user=${item.userId} error=${error?.message ?? error}`,
           );
@@ -118,7 +136,6 @@ export class DmQueue {
       }
     } finally {
       this.activeWorkers -= 1;
-      // When last worker exits, finalize batch
       if (this.activeWorkers === 0) {
         this._finishBatch();
       }
@@ -131,6 +148,7 @@ export class DmQueue {
       user = await withTimeout(this.resolveUser(item.userId), 10_000);
     } catch (error) {
       this.failCount += 1;
+      this.outcomes.set(item.userId, "failed");
       console.warn(
         `[DM] Resolve failed: user=${item.userId} error=${error?.message ?? error}`,
       );
@@ -139,8 +157,8 @@ export class DmQueue {
     try {
       await withTimeout(user.send(item.payload), 10_000);
       this.sentCount += 1;
+      this.outcomes.set(item.userId, "sent");
     } catch (error) {
-      // Handle Discord rate-limit errors.
       const isRateLimit =
         error?.name === "RateLimitError" ||
         error?.constructor?.name === "RateLimitError" ||
@@ -157,11 +175,11 @@ export class DmQueue {
         return;
       }
 
-      // Retry transient errors (5xx, network)
       const isTransient =
         error?.status >= 500 ||
         error?.code === "ECONNRESET" ||
-        error?.code === "ETIMEDOUT";
+        error?.code === "ETIMEDOUT" ||
+        error?.message === "DM timeout";
       if (isTransient && item.attempt < this.maxRetries) {
         item.attempt += 1;
         const backoff = this.intervalMs * Math.pow(2, item.attempt);
@@ -173,11 +191,12 @@ export class DmQueue {
         return;
       }
 
-      // 50007 = Cannot send messages to this user (DMs disabled / no mutual server)
-      if (error?.code === 50007) {
+      if (BLOCKED_DM_CODES.has(error?.code)) {
         this.blockedCount += 1;
+        this.outcomes.set(item.userId, "blocked");
       } else {
         this.failCount += 1;
+        this.outcomes.set(item.userId, "failed");
         console.warn(
           `[DM] Failed: user=${item.userId} code=${error?.code ?? "?"} error=${error?.message ?? error}`,
         );
@@ -188,7 +207,6 @@ export class DmQueue {
   _logProgress() {
     if (this.batchStartedAt === null) return;
     const elapsed = ((Date.now() - this.batchStartedAt) / 1000).toFixed(1);
-    const done = this.sentCount + this.failCount + this.blockedCount;
     const pending = this.queue.length;
     console.log(
       `[DM] Progress: sent=${this.sentCount} failed=${this.failCount} blocked=${this.blockedCount} pending=${pending} elapsed=${elapsed}s`,
@@ -205,15 +223,29 @@ export class DmQueue {
     console.log(
       `[DM] Batch complete: sent=${this.sentCount} failed=${this.failCount} blocked=${this.blockedCount} total=${this.batchSize} elapsed=${elapsed}s`,
     );
+    const result = {
+      sent: this.sentCount,
+      failed: this.failCount,
+      blocked: this.blockedCount,
+      outcomes: new Map(this.outcomes),
+    };
     this.batchStartedAt = null;
-    if (this._flushResolve) {
-      this._flushResolve();
-      this._flushResolve = null;
+    const resolvers = this._flushResolvers.splice(0);
+    for (const resolve of resolvers) {
+      resolve(result);
     }
   }
 
   async resolveUser(userId) {
     const now = Date.now();
+    if (this.userCache.size > 500) {
+      for (const [key, entry] of this.userCache.entries()) {
+        if (now - entry.lastUsed >= this.cacheTtlMs) {
+          this.userCache.delete(key);
+        }
+      }
+    }
+
     const cached = this.userCache.get(userId);
     if (cached && now - cached.lastUsed < this.cacheTtlMs) {
       cached.lastUsed = now;

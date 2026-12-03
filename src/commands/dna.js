@@ -4,7 +4,8 @@ import {
   MessageFlags,
   PermissionFlagsBits,
 } from "discord.js";
-import { buildNotificationListEmbed } from "../embeds/notificationListEmbed.js";
+import { ACTIVE_REGIONS, normalizeRegionKey } from "../regions.js";
+import { buildNotificationListEmbeds } from "../embeds/notificationListEmbed.js";
 import { buildHelpEmbed } from "../embeds/helpEmbed.js";
 import {
   t,
@@ -14,13 +15,13 @@ import {
   translateRegion,
 } from "../i18n/index.js";
 
-const REGIONS = [
-  { name: "Asia", value: "asia" },
-  { name: "America", value: "america" },
-  { name: "Europe", value: "europe" },
-  { name: "HMT", value: "hmt" },
-  { name: "SEA", value: "sea" },
-];
+const REGIONS = ACTIVE_REGIONS.map((value) => ({
+  name:
+    value === "asia"
+      ? "ASIA / HMT / SEA"
+      : value.charAt(0).toUpperCase() + value.slice(1),
+  value,
+}));
 
 const CATEGORIES = [
   { name: "Character", value: "Character" },
@@ -66,25 +67,7 @@ const DISCORD_LOCALE_MAP = {
   ru: "ru",
 };
 
-function localizedNames(key) {
-  return Object.fromEntries(
-    LOCALES.map((locale) => [
-      locale,
-      t(DISCORD_LOCALE_MAP[locale] ?? locale, key),
-    ]),
-  );
-}
-
-function localizedDescriptions(key) {
-  return Object.fromEntries(
-    LOCALES.map((locale) => [
-      locale,
-      t(DISCORD_LOCALE_MAP[locale] ?? locale, key),
-    ]),
-  );
-}
-
-function localizedChoiceName(key) {
+function localizedMap(key) {
   return Object.fromEntries(
     LOCALES.map((locale) => [
       locale,
@@ -109,13 +92,50 @@ function uniqueList(items) {
   return Array.from(new Set(items.filter(Boolean)));
 }
 
+function normalizeCategoriesInput(rawCategories) {
+  const unique = uniqueList(rawCategories);
+  if (unique.includes("All") || unique.length === 0) {
+    return ["All"];
+  }
+  return unique.sort();
+}
+
+function normalizeMissionsInput(rawMissions) {
+  const filtered = uniqueList(rawMissions).filter(
+    (m) => m.toLowerCase() !== "any",
+  );
+  return filtered.sort();
+}
+
+function sameSubscription(a, b) {
+  const normCat = (list) =>
+    normalizeCategoriesInput(Array.isArray(list) ? list : []);
+  const normMis = (list) =>
+    normalizeMissionsInput(Array.isArray(list) ? list : []);
+  return (
+    normalizeRegionKey(a.region) === normalizeRegionKey(b.region) &&
+    JSON.stringify(normCat(a.categories)) ===
+      JSON.stringify(normCat(b.categories)) &&
+    JSON.stringify(normMis(a.missions)) === JSON.stringify(normMis(b.missions))
+  );
+}
+
 const SET_CHANNEL_REGION_CHOICES = [
   {
     name: "All regions",
     value: "all",
-    nameLocalizations: localizedChoiceName("options.setChannel.regionAll"),
+    nameLocalizations: localizedMap("options.setChannel.regionAll"),
   },
   ...localizeChoices(REGIONS, translateRegion),
+];
+
+const NOTIFY_MISSION_CHOICES = [
+  {
+    name: "Any",
+    value: "Any",
+    nameLocalizations: localizedMap("embed.anyLabel"),
+  },
+  ...localizeChoices(MISSIONS, translateMission),
 ];
 
 async function maybePromptLanguage(interaction, locale, shouldPrompt) {
@@ -153,29 +173,40 @@ export const dnaCommand = {
   description: "Duet Night Abyss commissions",
   options: [
     {
+      name: "commissions",
+      description: "View current covert commissions",
+      nameLocalizations: localizedMap("subcommands.commissions.name"),
+      descriptionLocalizations: localizedMap("subcommands.commissions.desc"),
+      type: ApplicationCommandOptionType.Subcommand,
+      options: [
+        {
+          name: "region",
+          description: "Filter by region (optional)",
+          descriptionLocalizations: localizedMap("options.commissions.regionDesc"),
+          type: ApplicationCommandOptionType.String,
+          required: false,
+          choices: SET_CHANNEL_REGION_CHOICES,
+        },
+      ],
+    },
+    {
       name: "set_channel",
       description: "Admin: set the channel for the commission embed",
-      nameLocalizations: localizedNames("subcommands.setChannel.name"),
-      descriptionLocalizations: localizedDescriptions(
-        "subcommands.setChannel.desc",
-      ),
+      nameLocalizations: localizedMap("subcommands.setChannel.name"),
+      descriptionLocalizations: localizedMap("subcommands.setChannel.desc"),
       type: ApplicationCommandOptionType.Subcommand,
       options: [
         {
           name: "channel",
           description: "Channel to post in",
-          descriptionLocalizations: localizedDescriptions(
-            "options.setChannel.channelDesc",
-          ),
+          descriptionLocalizations: localizedMap("options.setChannel.channelDesc"),
           type: ApplicationCommandOptionType.Channel,
           required: false,
         },
         {
           name: "region",
           description: "Limit to a single region (optional)",
-          descriptionLocalizations: localizedDescriptions(
-            "options.setChannel.regionDesc",
-          ),
+          descriptionLocalizations: localizedMap("options.setChannel.regionDesc"),
           type: ApplicationCommandOptionType.String,
           required: false,
           choices: SET_CHANNEL_REGION_CHOICES,
@@ -184,20 +215,16 @@ export const dnaCommand = {
     },
     {
       name: "refresh",
-      description: "Admin: force a refresh right now",
-      nameLocalizations: localizedNames("subcommands.refresh.name"),
-      descriptionLocalizations: localizedDescriptions(
-        "subcommands.refresh.desc",
-      ),
+      description: "Owner: force a refresh right now",
+      nameLocalizations: localizedMap("subcommands.refresh.name"),
+      descriptionLocalizations: localizedMap("subcommands.refresh.desc"),
       type: ApplicationCommandOptionType.Subcommand,
     },
     {
       name: "notify_add",
       description: "Subscribe to commission notifications",
-      nameLocalizations: localizedNames("subcommands.notifyAdd.name"),
-      descriptionLocalizations: localizedDescriptions(
-        "subcommands.notifyAdd.desc",
-      ),
+      nameLocalizations: localizedMap("subcommands.notifyAdd.name"),
+      descriptionLocalizations: localizedMap("subcommands.notifyAdd.desc"),
       type: ApplicationCommandOptionType.Subcommand,
       options: [
         {
@@ -205,9 +232,7 @@ export const dnaCommand = {
           description: "Region to monitor",
           type: ApplicationCommandOptionType.String,
           required: true,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.regionDesc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.regionDesc"),
           choices: localizeChoices(REGIONS, translateRegion),
         },
         {
@@ -215,29 +240,23 @@ export const dnaCommand = {
           description: "Category to monitor",
           type: ApplicationCommandOptionType.String,
           required: true,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.categoryDesc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.categoryDesc"),
           choices: localizeChoices(CATEGORIES, translateCategory),
         },
         {
           name: "mission",
-          description: "Mission to match",
+          description: "Mission to match (leave empty or choose Any for all)",
           type: ApplicationCommandOptionType.String,
-          required: true,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.missionDesc",
-          ),
-          choices: localizeChoices(MISSIONS, translateMission),
+          required: false,
+          descriptionLocalizations: localizedMap("options.notifyAdd.missionDesc"),
+          choices: NOTIFY_MISSION_CHOICES,
         },
         {
           name: "category2",
           description: "Second category to monitor (optional)",
           type: ApplicationCommandOptionType.String,
           required: false,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.category2Desc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.category2Desc"),
           choices: localizeChoices(CATEGORIES, translateCategory),
         },
         {
@@ -245,9 +264,7 @@ export const dnaCommand = {
           description: "Second mission (optional)",
           type: ApplicationCommandOptionType.String,
           required: false,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.mission2Desc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.mission2Desc"),
           choices: localizeChoices(MISSIONS, translateMission),
         },
         {
@@ -255,9 +272,7 @@ export const dnaCommand = {
           description: "Third mission (optional)",
           type: ApplicationCommandOptionType.String,
           required: false,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.mission3Desc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.mission3Desc"),
           choices: localizeChoices(MISSIONS, translateMission),
         },
         {
@@ -265,9 +280,7 @@ export const dnaCommand = {
           description: "Fourth mission (optional)",
           type: ApplicationCommandOptionType.String,
           required: false,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.mission4Desc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.mission4Desc"),
           choices: localizeChoices(MISSIONS, translateMission),
         },
         {
@@ -275,9 +288,7 @@ export const dnaCommand = {
           description: "Fifth mission (optional)",
           type: ApplicationCommandOptionType.String,
           required: false,
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyAdd.mission5Desc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyAdd.mission5Desc"),
           choices: localizeChoices(MISSIONS, translateMission),
         },
       ],
@@ -285,27 +296,21 @@ export const dnaCommand = {
     {
       name: "notify_list",
       description: "List your notification subscriptions",
-      nameLocalizations: localizedNames("subcommands.notifyList.name"),
-      descriptionLocalizations: localizedDescriptions(
-        "subcommands.notifyList.desc",
-      ),
+      nameLocalizations: localizedMap("subcommands.notifyList.name"),
+      descriptionLocalizations: localizedMap("subcommands.notifyList.desc"),
       type: ApplicationCommandOptionType.Subcommand,
     },
     {
       name: "notify_remove",
       description: "Remove a notification subscription by id",
-      nameLocalizations: localizedNames("subcommands.notifyRemove.name"),
-      descriptionLocalizations: localizedDescriptions(
-        "subcommands.notifyRemove.desc",
-      ),
+      nameLocalizations: localizedMap("subcommands.notifyRemove.name"),
+      descriptionLocalizations: localizedMap("subcommands.notifyRemove.desc"),
       type: ApplicationCommandOptionType.Subcommand,
       options: [
         {
           name: "id",
           description: "Subscription id",
-          descriptionLocalizations: localizedDescriptions(
-            "options.notifyRemove.idDesc",
-          ),
+          descriptionLocalizations: localizedMap("options.notifyRemove.idDesc"),
           type: ApplicationCommandOptionType.Integer,
           required: true,
         },
@@ -314,32 +319,35 @@ export const dnaCommand = {
     {
       name: "help",
       description: "Show bot help information",
-      nameLocalizations: localizedNames("subcommands.help.name"),
-      descriptionLocalizations: localizedDescriptions("subcommands.help.desc"),
+      nameLocalizations: localizedMap("subcommands.help.name"),
+      descriptionLocalizations: localizedMap("subcommands.help.desc"),
       type: ApplicationCommandOptionType.Subcommand,
     },
     {
       name: "tp",
       description: "Owner: manually trigger DM notifications",
-      nameLocalizations: localizedNames("subcommands.tp.name"),
-      descriptionLocalizations: localizedDescriptions("subcommands.tp.desc"),
+      nameLocalizations: localizedMap("subcommands.tp.name"),
+      descriptionLocalizations: localizedMap("subcommands.tp.desc"),
+      type: ApplicationCommandOptionType.Subcommand,
+    },
+    {
+      name: "token_status",
+      description: "Owner: check region API token health and auto-refresh state",
+      nameLocalizations: localizedMap("subcommands.tokenStatus.name"),
+      descriptionLocalizations: localizedMap("subcommands.tokenStatus.desc"),
       type: ApplicationCommandOptionType.Subcommand,
     },
     {
       name: "language",
       description: "Set your language",
-      nameLocalizations: localizedNames("subcommands.language.name"),
-      descriptionLocalizations: localizedDescriptions(
-        "subcommands.language.desc",
-      ),
+      nameLocalizations: localizedMap("subcommands.language.name"),
+      descriptionLocalizations: localizedMap("subcommands.language.desc"),
       type: ApplicationCommandOptionType.Subcommand,
       options: [
         {
           name: "language",
           description: "Select a language",
-          descriptionLocalizations: localizedDescriptions(
-            "options.language.languageDesc",
-          ),
+          descriptionLocalizations: localizedMap("options.language.languageDesc"),
           type: ApplicationCommandOptionType.String,
           required: true,
           choices: LANGUAGE_CHOICES,
@@ -351,112 +359,33 @@ export const dnaCommand = {
 
 export async function handleDnaCommand(interaction, ctx) {
   const subcommand = interaction.options.getSubcommand();
-  if (!interaction.guildId) {
-    if (
-      subcommand === "notify_add" ||
-      subcommand === "notify_list" ||
-      subcommand === "notify_remove" ||
-      subcommand === "language" ||
-      subcommand === "help"
-    ) {
-      const locale = await ctx.getUserLocale(interaction.user.id);
-      const shouldPrompt =
-        subcommand !== "language" &&
-        (await ctx.shouldPromptLanguage(interaction.user.id));
-      if (!(await safeDeferReply(interaction))) return;
-      if (subcommand === "notify_add") {
-        const region = interaction.options.getString("region", true);
-        const category = interaction.options.getString("category", true);
-        const category2 = interaction.options.getString("category2", false);
-        const mission = interaction.options.getString("mission", true);
-        const mission2 = interaction.options.getString("mission2", false);
-        const mission3 = interaction.options.getString("mission3", false);
-        const mission4 = interaction.options.getString("mission4", false);
-        const mission5 = interaction.options.getString("mission5", false);
-        const categories = uniqueList([category, category2]);
-        const missions = uniqueList([
-          mission,
-          mission2,
-          mission3,
-          mission4,
-          mission5,
-        ]);
-        const subscription = await ctx.addSubscription({
-          guildId: "dm",
-          userId: interaction.user.id,
-          region,
-          categories,
-          missions,
-          delivery: "dm",
-        });
-        await interaction.editReply({
-          content: t(locale, "responses.subscribed", { id: subscription.id }),
-        });
-        await maybePromptLanguage(interaction, locale, shouldPrompt);
-        return;
-      }
+  const locale = await ctx.getUserLocale(interaction.user.id);
 
-      if (subcommand === "notify_list") {
-        const subs = await ctx.listSubscriptionsForUser(interaction.user.id);
-        if (subs.length === 0) {
-          await interaction.editReply({
-            content: t(locale, "responses.noSubscriptions"),
-          });
-          return;
-        }
-        const embed = buildNotificationListEmbed(
-          subs,
-          interaction.user?.tag ?? null,
-          locale,
-        );
-        await interaction.editReply({ embeds: [embed] });
-        await maybePromptLanguage(interaction, locale, shouldPrompt);
-        return;
-      }
-
-      if (subcommand === "notify_remove") {
-        const id = interaction.options.getInteger("id", true);
-        const removed = await ctx.removeSubscriptionForUser(
-          interaction.user.id,
-          id,
-        );
-        await interaction.editReply({
-          content: removed
-            ? t(locale, "responses.removed", { id })
-            : t(locale, "responses.notFound"),
-        });
-        await maybePromptLanguage(interaction, locale, shouldPrompt);
-        return;
-      }
-
-      if (subcommand === "language") {
-        const language = interaction.options.getString("language", true);
-        await ctx.setUserLocale(interaction.user.id, language);
-        await interaction.editReply({
-          content: t(language, "responses.languageSet", {
-            language: getLocaleLabel(language),
-          }),
-        });
-        return;
-      }
-
-      if (subcommand === "help") {
-        await interaction.editReply({ embeds: [buildHelpEmbed(locale)] });
-        await maybePromptLanguage(interaction, locale, shouldPrompt);
-        return;
-      }
-    }
+  if (subcommand === "set_channel" && !interaction.guildId) {
     await interaction.reply({
-      content: t(ctx.defaultLocale, "responses.guildOnly"),
+      content: t(locale || ctx.defaultLocale, "responses.guildOnly"),
       flags: MessageFlags.Ephemeral,
     });
     return;
   }
-  const locale = await ctx.getUserLocale(interaction.user.id);
+
   const shouldPrompt =
     subcommand !== "language" &&
     (await ctx.shouldPromptLanguage(interaction.user.id));
+
   if (!(await safeDeferReply(interaction))) return;
+
+  if (subcommand === "commissions") {
+    const regionOption = interaction.options.getString("region", false);
+    const regionFilter =
+      regionOption && regionOption !== "all"
+        ? normalizeRegionKey(regionOption)
+        : null;
+    const embed = await ctx.buildCommissionsEmbedForCommand(locale, regionFilter);
+    await interaction.editReply({ embeds: [embed] });
+    await maybePromptLanguage(interaction, locale, shouldPrompt);
+    return;
+  }
 
   if (subcommand === "set_channel") {
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
@@ -470,7 +399,10 @@ export async function handleDnaCommand(interaction, ctx) {
       interaction.options.getChannel("channel") ?? interaction.channel;
     const regionOption = interaction.options.getString("region", false);
     const regionFilter =
-      regionOption && regionOption !== "all" ? regionOption : null;
+      regionOption && regionOption !== "all"
+        ? normalizeRegionKey(regionOption)
+        : null;
+
     if (
       !channel ||
       !(
@@ -484,6 +416,21 @@ export async function handleDnaCommand(interaction, ctx) {
       return;
     }
 
+    if (ctx.checkChannelAccess) {
+      const access = await ctx.checkChannelAccess(channel);
+      if (!access.ok) {
+        await interaction.editReply({
+          content: t(
+            locale,
+            access.reason === "missing_perms"
+              ? "responses.postFailed"
+              : "responses.channelInvalid",
+          ),
+        });
+        return;
+      }
+    }
+
     await ctx.setGuildChannel(
       interaction.guildId,
       channel.id,
@@ -491,35 +438,29 @@ export async function handleDnaCommand(interaction, ctx) {
       regionFilter,
     );
     const embed = await ctx.refreshAndBuildEmbed(locale, regionFilter);
-    let message = null;
-    let webhookStatus = null;
-    try {
-      const result = await ctx.postOrUpdateEmbed(
-        interaction.guildId,
-        channel.id,
-        embed,
-      );
-      message = result.message;
-      webhookStatus = result.webhookStatus;
-    } catch (error) {
-      if (error?.message === "Channel not found or unsupported.") {
-        await interaction.editReply({
-          content: t(locale, "responses.channelInvalid"),
-        });
-        return;
-      }
-      throw error;
-    }
-    if (!message) {
+    const result = await ctx.postOrUpdateEmbed(
+      interaction.guildId,
+      channel.id,
+      embed,
+      null,
+    );
+
+    if (!result.message) {
       await interaction.editReply({
-        content: t(locale, "responses.postFailed"),
+        content: t(
+          locale,
+          result.reason === "channel_not_found"
+            ? "responses.channelInvalid"
+            : "responses.postFailed",
+        ),
       });
       return;
     }
+
     await ctx.setGuildMessage(
       interaction.guildId,
       channel.id,
-      message.id,
+      result.message.id,
       locale,
       regionFilter,
     );
@@ -528,7 +469,7 @@ export async function handleDnaCommand(interaction, ctx) {
       channelId: channel.id,
     });
     const hint =
-      webhookStatus === "missing_perms"
+      result.webhookStatus === "missing_perms"
         ? `\n${t(locale, "responses.webhookMissingPerms")}`
         : "";
     await interaction.editReply({ content: `${baseMessage}${hint}` });
@@ -544,11 +485,18 @@ export async function handleDnaCommand(interaction, ctx) {
       return;
     }
     await interaction.editReply({ content: t(locale, "responses.refreshing") });
-    await ctx.updateAllEmbeds();
-    await interaction.editReply({
-      content: t(locale, "responses.refreshComplete"),
-    });
-    await maybePromptLanguage(interaction, locale, shouldPrompt);
+    try {
+      await ctx.updateAllEmbeds({ source: "manual" });
+      await interaction.editReply({
+        content: t(locale, "responses.refreshComplete"),
+      });
+      await maybePromptLanguage(interaction, locale, shouldPrompt);
+    } catch (error) {
+      console.error("[Command] /dna refresh failed:", error);
+      await interaction.editReply({
+        content: t(locale, "responses.refreshFailed"),
+      });
+    }
     return;
   }
 
@@ -560,31 +508,79 @@ export async function handleDnaCommand(interaction, ctx) {
       return;
     }
     await interaction.editReply({ content: t(locale, "responses.tpSending") });
-    const regionSummaries = await ctx.fetchAllRegions();
-    await ctx.runNotifications(regionSummaries, { ignoreLastNotified: true });
-    await interaction.editReply({ content: t(locale, "responses.tpComplete") });
+    try {
+      const regionSummaries = await ctx.fetchAllRegions();
+      const result = await ctx.runNotifications(regionSummaries, {
+        ignoreLastNotified: true,
+      });
+      const replyKey =
+        result && result.matchedCount === 0
+          ? "responses.tpNoMatches"
+          : "responses.tpComplete";
+      await interaction.editReply({ content: t(locale, replyKey) });
+    } catch (error) {
+      console.error("[Command] /dna tp failed:", error);
+      await interaction.editReply({
+        content: t(locale, "responses.tpFailed"),
+      });
+    }
+    return;
+  }
+
+  if (subcommand === "token_status") {
+    if (!ctx.isOwner(interaction.user.id)) {
+      await interaction.editReply({
+        content: t(locale, "responses.ownerOnly"),
+      });
+      return;
+    }
+    const rows = ctx.getTokenStatusReport ? ctx.getTokenStatusReport() : [];
+    const lines = rows.map((r) => {
+      const tokenState = r.hasToken ? "OK" : "MISSING";
+      const refreshState = r.hasRefreshToken ? "auto-refresh ON" : "NO refreshToken";
+      const age = r.ageDays !== null ? `${r.ageDays}d old` : "unknown age";
+      return `- **${translateRegion(locale, r.region)}**: token=${tokenState}, ${refreshState}, ${age}`;
+    });
+    await interaction.editReply({
+      content: lines.length > 0 ? lines.join("\n") : "No region tokens loaded.",
+    });
     return;
   }
 
   if (subcommand === "notify_add") {
-    const region = interaction.options.getString("region", true);
+    const rawRegion = interaction.options.getString("region", true);
+    const region = normalizeRegionKey(rawRegion) ?? rawRegion;
     const category = interaction.options.getString("category", true);
     const category2 = interaction.options.getString("category2", false);
-    const mission = interaction.options.getString("mission", true);
+    const mission = interaction.options.getString("mission", false);
     const mission2 = interaction.options.getString("mission2", false);
     const mission3 = interaction.options.getString("mission3", false);
     const mission4 = interaction.options.getString("mission4", false);
     const mission5 = interaction.options.getString("mission5", false);
-    const categories = uniqueList([category, category2]);
-    const missions = uniqueList([
+
+    const categories = normalizeCategoriesInput([category, category2]);
+    const missions = normalizeMissionsInput([
       mission,
       mission2,
       mission3,
       mission4,
       mission5,
     ]);
+
+    const existing = await ctx.listSubscriptionsForUser(interaction.user.id);
+    const duplicate = existing.find((sub) =>
+      sameSubscription(sub, { region, categories, missions }),
+    );
+    if (duplicate) {
+      await interaction.editReply({
+        content: t(locale, "responses.alreadySubscribed", { id: duplicate.id }),
+      });
+      await maybePromptLanguage(interaction, locale, shouldPrompt);
+      return;
+    }
+
     const subscription = await ctx.addSubscription({
-      guildId: interaction.guildId,
+      guildId: interaction.guildId ?? "dm",
       userId: interaction.user.id,
       region,
       categories,
@@ -600,30 +596,26 @@ export async function handleDnaCommand(interaction, ctx) {
   }
 
   if (subcommand === "notify_list") {
-    const subs = await ctx.listSubscriptions(
-      interaction.guildId,
-      interaction.user.id,
-    );
+    const subs = await ctx.listSubscriptionsForUser(interaction.user.id);
     if (subs.length === 0) {
       await interaction.editReply({
         content: t(locale, "responses.noSubscriptions"),
       });
       return;
     }
-    const embed = buildNotificationListEmbed(
+    const embeds = buildNotificationListEmbeds(
       subs,
       interaction.user?.tag ?? null,
       locale,
     );
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply({ embeds });
     await maybePromptLanguage(interaction, locale, shouldPrompt);
     return;
   }
 
   if (subcommand === "notify_remove") {
     const id = interaction.options.getInteger("id", true);
-    const removed = await ctx.removeSubscription(
-      interaction.guildId,
+    const removed = await ctx.removeSubscriptionForUser(
       interaction.user.id,
       id,
     );

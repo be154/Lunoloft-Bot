@@ -1,5 +1,6 @@
 import { EmbedBuilder } from "discord.js";
 import { config } from "../config.js";
+import { ACTIVE_REGIONS, normalizeRegionKey } from "../regions.js";
 import {
   t,
   translateCategory,
@@ -7,14 +8,7 @@ import {
   translateRegion,
 } from "../i18n/index.js";
 
-const REGION_ORDER = ["asia", "america", "europe", "hmt", "sea"];
-const REGION_NAMES = {
-  asia: "ASIA",
-  america: "AMERICA",
-  europe: "EUROPE",
-  hmt: "HMT",
-  sea: "SEA",
-};
+const REGION_ORDER = ACTIVE_REGIONS;
 
 const REGION_HEADER_EMOJI = "<:armoury_select:1456550229280161935>";
 const CHAR_EMOJI = "<:covert_character:1456549443531837441>";
@@ -57,9 +51,10 @@ export function buildCommissionEmbed(
     .setTimestamp(updatedAt ?? new Date());
 
   const fields = [];
+  const normalizedFilter = normalizeRegionKey(regionFilter);
   const regionsToShow =
-    regionFilter && REGION_ORDER.includes(regionFilter)
-      ? [regionFilter]
+    normalizedFilter && REGION_ORDER.includes(normalizedFilter)
+      ? [normalizedFilter]
       : REGION_ORDER;
 
   for (const regionKey of regionsToShow) {

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "migrate:sqlite": "node tools/migrate_sqlite_to_supabase.js"
+    "token:login": "node tools/login-token.js",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

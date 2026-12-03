@@ -1,6 +1,8 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+dotenv.config(
+  process.env.ENV_FILE ? { path: process.env.ENV_FILE } : undefined,
+);
 
 export const config = {
   discord: {
@@ -16,22 +18,21 @@ export const config = {
   lunoloft: {
     baseUrl:
       process.env.LUNOLOFT_BASE_URL ?? "https://lunoloft-api.yingxiong.com",
-    devCode:
-      process.env.LUNOLOFT_DEV_CODE ?? "24b7e909bdb1d3435b5655a7aa9d145a9",
-    ip: process.env.LUNOLOFT_IP ?? "192.168.0.238",
+    devCode: process.env.LUNOLOFT_DEV_CODE ?? "",
+    ip: process.env.LUNOLOFT_IP ?? "127.0.0.1",
     lang: process.env.LUNOLOFT_LANG ?? "en",
     model: process.env.LUNOLOFT_MODEL ?? "2509FPN0BC",
     osVersion: process.env.LUNOLOFT_OS_VERSION ?? "Android",
     source: process.env.LUNOLOFT_SOURCE ?? "android",
-    version: process.env.LUNOLOFT_VERSION ?? "1.1.0",
-    versionCode: process.env.LUNOLOFT_VERSION_CODE ?? "4",
+    version: process.env.LUNOLOFT_VERSION ?? "1.1.1",
+    versionCode: process.env.LUNOLOFT_VERSION_CODE ?? "5",
     requestTimeoutMs: 15000,
+    tokenRefreshIntervalHours: 12,
+    tokenMaxAgeDays: 10,
     regionMeta: {
       asia: { countryCode: "JP", timezone: "UTC+9" },
       america: { countryCode: "US", timezone: "UTC-5" },
       europe: { countryCode: "GB", timezone: "UTC+0" },
-      sea: { countryCode: "SG", timezone: "UTC+8" },
-      hmt: { countryCode: "TW", timezone: "UTC+8" },
     },
   },
   embed: {
@@ -48,8 +49,10 @@ export const config = {
     avatarUrl: process.env.WEBHOOK_AVATAR_URL,
   },
   scheduler: {
-    refreshJitterMinSeconds: 10,
-    refreshJitterMaxSeconds: 20,
+    // Wait 35s past the hour (with up to +5s jitter) so upstream commission cache has rotated
+    refreshDelaySeconds: 35,
+    refreshJitterSeconds: 5,
+    staleRetryDelaySeconds: 15,
   },
   notifications: {
     dmIntervalMs: 250,

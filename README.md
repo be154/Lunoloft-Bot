@@ -1,30 +1,29 @@
 # Lunoloft Bot
 
-This bot posts Duet Night Abyss covert commissions on an hourly schedule.
-It stores guild config + notification subscriptions in Supabase.
+A lightweight Discord bot that posts **Duet Night Abyss** hourly covert commissions across **ASIA / HMT / SEA**, **America**, and **Europe**, with personalized DM alerts and multi-language support.
 
-## Setup
+## Features
 
-1) Use Node 24 (recommended) then install deps:
+- **Hourly Commission Board**: Updates server embed panels via webhooks 35-40s past each hour (with automatic stale-cache re-check).
+- **DM Alerts**: Subscribe to specific regions, categories (`Character`, `Weapon`, `Demon Wedge`), and mission types.
+- **Auto-Refreshing Tokens**: Renews Lunoloft API tokens automatically via `refreshToken` on schedule and on auth errors.
+- **8 Languages**: English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Русский.
 
-```
+## Quick Start
+
+1. **Install dependencies** (Node.js 24+ recommended):
+
+```bash
 pnpm install
 ```
 
-2) Copy `.env.example` to `.env` and fill in:
+2. **Configure environment**:
 
-- `DISCORD_TOKEN`
-- `DISCORD_CLIENT_ID`
-- optional: `DISCORD_GUILD_ID` for faster guild-only command registration
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+Copy `.env.example` to `.env` and fill in your `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_OWNER_ID`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.
 
-3) Edit `data/region-tokens.json` with tokens for each region.
+3. **Set up Supabase tables**:
 
-## Supabase setup (step-by-step)
-
-1) Create a project at https://supabase.com and open the SQL editor.
-2) Run the following SQL to create tables:
+Run this in your Supabase SQL Editor:
 
 ```sql
 create table if not exists guild_config (
@@ -60,88 +59,29 @@ create table if not exists user_prefs (
 );
 ```
 
-3) Go to Project Settings → API:
-   - Copy the `URL` into `SUPABASE_URL`
-   - Copy the `service_role` key into `SUPABASE_SERVICE_ROLE_KEY`
+4. **Sign in to Lunoloft regions** (stores `token` + `refreshToken` in `data/region-tokens.json`):
 
-Note: keep the service role key private. Do not expose it to clients.
-
-## Migration from bot.sqlite
-
-If you have existing data in `data/bot.sqlite`, run:
-
-```
-pnpm run migrate:sqlite
+```bash
+pnpm run token:login
 ```
 
-After verifying the data in Supabase, delete the old artifacts:
+5. **Run the bot**:
 
-```
-Remove-Item -Force data/bot.sqlite
-Remove-Item -Force tools/migrate_sqlite_to_supabase.js
-```
-
-Then remove `sql.js` from dependencies and run `pnpm install` again.
-
-4) Run the bot:
-
-```
+```bash
 pnpm start
 ```
 
 ## Commands
 
-- `/dna set_channel` sets the embed channel for this server.
-- `/dna refresh` forces a refresh.
-- `/dna notify_add` subscribes to notifications.
-- `/dna notify_list` lists your subscriptions.
-- `/dna notify_remove` removes a subscription by id.
-
-The bot refreshes 10-20 seconds after each hour, and also refreshes if
-`data/region-tokens.json` changes.
-
-## User Guide (English)
-
-### Server Admin
-
-1) Invite the bot to your server (with send/embed permissions).
-2) Run `/dna set_channel` in the channel you want the commission panel.
-3) (Optional) set the `region` option to limit the embed to one region.
-4) Use `/dna refresh` (owner-only) to force a refresh.
-
-### DM Users
-
-1) DM the bot and run `/dna language` to set your preferred language.
-2) Run `/dna notify_add` to subscribe to commission alerts (DM-only).
-3) Run `/dna notify_list` to see your subscriptions.
-4) Run `/dna notify_remove` to remove a subscription.
-
-## 用户指南（简体中文）
-
-### 服务器管理员
-
-1) 邀请机器人进入服务器（需要发送消息与嵌入链接权限）。
-2) 在目标频道运行 `/dna set_channel`，发布委托面板。
-3) 使用 `/dna refresh`（仅限所有者）手动刷新。
-
-### 私信用户
-
-1) 私信机器人并运行 `/dna language` 设置语言。
-2) 运行 `/dna notify_add` 订阅委托提醒（仅私信）。
-3) 运行 `/dna notify_list` 查看订阅。
-4) 运行 `/dna notify_remove` 移除订阅。
-
-## 使用者指南（繁體中文）
-
-### 伺服器管理員
-
-1) 邀請機器人進入伺服器（需要發送訊息與嵌入連結權限）。
-2) 在目標頻道執行 `/dna set_channel`，發布委託面板。
-3) 使用 `/dna refresh`（僅限擁有者）手動刷新。
-
-### 私訊使用者
-
-1) 私訊機器人並執行 `/dna language` 設定語言。
-2) 執行 `/dna notify_add` 訂閱委託提醒（僅私訊）。
-3) 執行 `/dna notify_list` 查看訂閱。
-4) 執行 `/dna notify_remove` 移除訂閱。
+| Command | Scope | Description |
+| --- | --- | --- |
+| `/dna commissions` | Everyone | View current covert commissions privately |
+| `/dna notify_add` | Everyone | Subscribe to DM alerts (`region`, `category`, `mission`) |
+| `/dna notify_list` | Everyone | View your active DM subscriptions |
+| `/dna notify_remove` | Everyone | Remove a subscription by ID |
+| `/dna language` | Everyone | Set bot response language |
+| `/dna help` | Everyone | Show help center |
+| `/dna set_channel` | Server Admin | Pin live commission embed to a channel |
+| `/dna refresh` | Owner | Force immediate refresh of embeds & alerts |
+| `/dna tp` | Owner | Manually trigger DM notifications |
+| `/dna token_status` | Owner | Check region token age and auto-refresh status |

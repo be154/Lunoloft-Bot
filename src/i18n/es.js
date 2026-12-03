@@ -61,11 +61,11 @@ export const es = {
       desc: "Admin: Establece el canal para insertar las comisiones",
     },
     refresh: {
-      name: "Actualizar",
+      name: "actualizar",
       desc: "Admin: Fuerza un reseteo.",
     },
     notifyAdd: {
-      name: "Añadir_notificación",
+      name: "añadir_notificación",
       desc: "Suscríbete a notificaciones de comisiones",
     },
     notifyList: {
@@ -77,11 +77,11 @@ export const es = {
       desc: "Eliminar una notificación por ID",
     },
     help: {
-      name: "Ayuda",
+      name: "ayuda",
       desc: "Mostrar información del bot de ayuda",
     },
     language: {
-      name: "Idioma",
+      name: "idioma",
       desc: "Elige tu idioma",
     },
   },
@@ -104,11 +104,9 @@ export const es = {
     commissionCharacter: "Personaje",
     commissionWeapon: "Arma",
     commissionWedge: "Insignia Demoníaca",
-    regionAsia: "ASIA",
+    regionAsia: "ASIA / HMT / SEA",
     regionAmerica: "AMÉRICA",
     regionEurope: "EUROPA",
-    regionHmt: "HMT",
-    regionSea: "SEA",
   },
   missions: {
     Termination: "Exterminio",

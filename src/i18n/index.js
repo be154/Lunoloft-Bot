@@ -1,4 +1,5 @@
 import { config } from "../config.js";
+import { normalizeRegionKey } from "../regions.js";
 import { en } from "./en.js";
 import { es } from "./es.js";
 import { fr } from "./fr.js";
@@ -70,12 +71,11 @@ export function translateCategory(locale, name) {
 }
 
 export function translateRegion(locale, regionKey) {
+  const normalized = normalizeRegionKey(regionKey) ?? regionKey;
   const map = {
     asia: "embed.regionAsia",
     america: "embed.regionAmerica",
     europe: "embed.regionEurope",
-    hmt: "embed.regionHmt",
-    sea: "embed.regionSea",
   };
-  return t(locale, map[regionKey] ?? regionKey);
+  return t(locale, map[normalized] ?? normalized);
 }

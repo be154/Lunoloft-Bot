@@ -7,7 +7,7 @@ export const en = {
     helpFooter: "Made with love by Meb @DNA Panel",
     helpSectionCommission: "Covert Commission",
     helpSectionCommissionValue:
-      "`/dna notify_add` - Subscribe to commission notifications.\n`/dna notify_remove` - Remove a notification subscription by id.\n`/dna notify_list` - List your notification subscriptions\n`/dna set_channel` - **Admin**: set channel for commission embed.\n`/dna language` - Set your language",
+      "`/dna commissions` - View current covert commissions.\n`/dna notify_add` - Subscribe to commission notifications.\n`/dna notify_remove` - Remove a notification subscription by id.\n`/dna notify_list` - List your notification subscriptions.\n`/dna set_channel` - **Admin**: set channel for commission embed.\n`/dna language` - Set your language.",
     helpSectionProfile: "Profile & Loadout",
     helpSectionProfileValue: "soon...",
   },
@@ -18,12 +18,15 @@ export const en = {
     channelInvalid: "Please choose a text or announcement channel.",
     refreshing: "Refreshing...",
     refreshComplete: "Refresh complete.",
+    refreshFailed: "Refresh failed. Please check bot logs.",
     tpSending: "Triggering DM notifications...",
     tpComplete: "DM notifications sent.",
     tpNoMatches: "No matching subscriptions found for current commissions.",
+    tpFailed: "Failed to trigger DM notifications. Please check bot logs.",
     channelSet: "Channel set to <#{{channelId}}>. Embed is live.",
     notifyChannelSet: "Notification channel set to <#{{channelId}}>.",
     subscribed: "Subscribed with id {{id}}.",
+    alreadySubscribed: "You already have an identical subscription (id {{id}}).",
     noSubscriptions: "You have no subscriptions yet.",
     removed: "Removed subscription {{id}}.",
     postFailed:
@@ -59,8 +62,19 @@ export const en = {
     language: {
       languageDesc: "Select a language",
     },
+    commissions: {
+      regionDesc: "Filter by region (optional)",
+    },
   },
   subcommands: {
+    commissions: {
+      name: "commissions",
+      desc: "View current covert commissions",
+    },
+    tokenStatus: {
+      name: "token_status",
+      desc: "Owner: check region API token health and auto-refresh state",
+    },
     setChannel: {
       name: "set_channel",
       desc: "Admin: set the channel for the commission embed",
@@ -113,11 +127,9 @@ export const en = {
     commissionCharacter: "Character",
     commissionWeapon: "Weapon",
     commissionWedge: "Demon Wedge",
-    regionAsia: "ASIA",
+    regionAsia: "ASIA / HMT / SEA",
     regionAmerica: "AMERICA",
     regionEurope: "EUROPE",
-    regionHmt: "HMT",
-    regionSea: "SEA",
   },
   missions: {
     Termination: "Termination",

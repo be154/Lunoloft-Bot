@@ -106,11 +106,9 @@ export const jp = {
     commissionCharacter: "キャラクター",
     commissionWeapon: "武器",
     commissionWedge: "魔の楔",
-    regionAsia: "ASIA",
+    regionAsia: "ASIA / HMT / SEA",
     regionAmerica: "AMERICA",
     regionEurope: "EUROPE",
-    regionHmt: "HMT",
-    regionSea: "SEA",
   },
   missions: {
     Termination: "駆逐",

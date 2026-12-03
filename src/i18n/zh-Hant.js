@@ -7,7 +7,7 @@ export const zhHant = {
     helpFooter: "由 Meb @DNA Panel 用愛發電製作",
     helpSectionCommission: "委託密函",
     helpSectionCommissionValue:
-      "`/dna notify_add` - 訂閱委託通知。\n`/dna notify_remove` - 按 ID 移除訂閱。\n`/dna notify_list` - 查看你的訂閱列表\n`/dna set_channel` - **管理員**：設定固定委託顯示頻道。\n`/dna language` - 設定你的語言",
+      "`/dna commissions` - 查看當前委託密函。\n`/dna notify_add` - 訂閱委託通知。\n`/dna notify_remove` - 按 ID 移除訂閱。\n`/dna notify_list` - 查看你的訂閱列表。\n`/dna set_channel` - **管理員**：設定固定委託顯示頻道。\n`/dna language` - 設定你的語言。",
     helpSectionProfile: "個人資料 & 配裝",
     helpSectionProfileValue: "敬請期待...",
   },
@@ -18,12 +18,19 @@ export const zhHant = {
     channelInvalid: "請選擇文字或公告頻道。",
     refreshing: "正在刷新...",
     refreshComplete: "刷新完成。",
+    refreshFailed: "刷新失敗，請檢查日誌。",
+    tpSending: "正在觸發私訊通知...",
+    tpComplete: "私訊通知已發送。",
+    tpNoMatches: "目前委託沒有符合的訂閱。",
+    tpFailed: "觸發私訊通知失敗，請檢查日誌。",
     channelSet: "頻道已設定為 <#{{channelId}}>，嵌入訊息已發布。",
     notifyChannelSet: "通知頻道已設定為 <#{{channelId}}>。",
     subscribed: "已訂閱，ID 為 {{id}}。",
+    alreadySubscribed: "你已存在相同的訂閱（ID：{{id}}）。",
     noSubscriptions: "你還沒有任何訂閱。",
     removed: "已移除訂閱 {{id}}。",
     postFailed: "我沒有權限在該頻道發送訊息。請授予檢視頻道、發送訊息與嵌入連結權限。",
+    webhookMissingPerms: "Webhook 未啟用，請授予「管理 Webhook」權限後重新執行 `/dna set_channel`。",
     notFound: "未找到。",
     languagePrompt: "提示：使用 `/dna language` 設定語言以獲得本地化回覆。",
     languageSet:
@@ -52,8 +59,19 @@ export const zhHant = {
     language: {
       languageDesc: "選擇語言",
     },
+    commissions: {
+      regionDesc: "依地區篩選（可選）",
+    },
   },
   subcommands: {
+    commissions: {
+      name: "當前委託",
+      desc: "查看當前委託密函",
+    },
+    tokenStatus: {
+      name: "token_status",
+      desc: "擁有者：查看各地區 Token 狀態與自動續期情況",
+    },
     setChannel: {
       name: "設定頻道",
       desc: "管理員：設定委託面板頻道",
@@ -102,11 +120,9 @@ export const zhHant = {
     commissionCharacter: "角色",
     commissionWeapon: "武器",
     commissionWedge: "魔之楔",
-    regionAsia: "亞洲",
+    regionAsia: "亞洲 / HMT / SEA",
     regionAmerica: "美洲",
     regionEurope: "歐洲",
-    regionHmt: "港澳台",
-    regionSea: "東南亞",
   },
   missions: {
     Termination: "驅逐",
