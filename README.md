@@ -7,13 +7,39 @@
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![Tests](https://img.shields.io/badge/Tests-node%3Atest-0EA5E9?style=for-the-badge&logo=checkmarx&logoColor=white)](#-quick-start)
+[![Feedback Discord](https://img.shields.io/badge/Discord-Feedback%20%26%20Support-6366F1?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/WpzkRKFqA6)
 
 **Hourly covert commission boards and personalized DM alerts for *Duet Night Abyss*, built for low-latency multi-guild scale.**
 
-[Features](#-features) · [Architecture](#-architecture) · [Commands](#-commands) · [Quick Start](#-quick-start)
+**English** · [简体中文](./docs/README.zh-CN.md) · [繁體中文](./docs/README.zh-TW.md) · [日本語](./docs/README.ja.md) · [한국어](./docs/README.ko.md) · [Español](./docs/README.es.md) · [Français](./docs/README.fr.md) · [Русский](./docs/README.ru.md)
+
+[Tracked Commissions](#-tracked-commissions) · [Features](#-features) · [Architecture](#-architecture) · [Commands](#-commands) · [Quick Start](#-quick-start)
 
 </div>
+
+---
+
+## <img src="./assets/icons/covert-walnut.png" width="24" align="absmiddle" alt="Covert Icon" /> Tracked Commissions
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./assets/icons/covert-character.webp" width="76" alt="Character Secret Letter" /><br/>
+      <strong>Character</strong><br/>
+      <sub>Secret Letter Drops &amp; Stages</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./assets/icons/covert-weapon.webp" width="76" alt="Weapon Secret Letter" /><br/>
+      <strong>Weapon</strong><br/>
+      <sub>Secret Letter Drops &amp; Stages</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./assets/icons/covert-wedge.webp" width="76" alt="Demon Wedge Secret Letter" /><br/>
+      <strong>Demon Wedge</strong><br/>
+      <sub>Secret Letter Drops &amp; Stages</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -57,10 +83,9 @@ flowchart LR
     Board --> DB
 ```
 
-**Design highlights:**
-- **Webhook Reclamation**: On cold start with an empty local webhook cache, reclaims existing bot webhooks per channel to avoid duplicates.
-- **Resilient Delivery Queue**: Handles Discord DM permission blocks (`50007` / `50278`) and network errors cleanly, resetting `fail_count` on success and pruning dead subscriptions after 3 consecutive failures.
-- **Unified Regional Coverage**: Tracks **ASIA / HMT / SEA** (unified into `asia`), **America**, and **Europe**.
+- **Webhook Reclamation**: Reclaims existing bot webhooks per channel on cold start to prevent duplicate webhooks.
+- **Resilient DM Queue**: Handles Discord `50007` / `50278` permission blocks cleanly, resets `fail_count` on delivery, and removes unreachable subscriptions after 3 consecutive failures.
+- **Unified Regional Coverage**: Tracks **ASIA / HMT / SEA** (`asia`), **America**, and **Europe**.
 
 ---
 
@@ -100,8 +125,6 @@ pnpm start
 
 <details>
 <summary><strong>🗄️ Supabase Schema (Click to expand)</strong></summary>
-
-Run the following SQL in your Supabase SQL Editor:
 
 ```sql
 create table if not exists guild_config (
@@ -143,5 +166,8 @@ create table if not exists user_prefs (
 ---
 
 <div align="center">
+  <img src="./assets/icons/lunoloft-mascot.png" width="48" alt="Lunoloft Mascot" /><br/>
+  <strong>Feedback &amp; Community Support</strong><br/>
+  Found a bug or want to request a feature? Join us on Discord: <a href="https://discord.gg/WpzkRKFqA6">https://discord.gg/WpzkRKFqA6</a><br/><br/>
   <sub>Built with ❤️ for the <strong>Duet Night Abyss</strong> community</sub>
 </div>

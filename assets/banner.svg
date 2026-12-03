@@ -3,14 +3,14 @@
     <linearGradient id="bg" x1="0" y1="0" x2="840" y2="200" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0B0F1A"/>
       <stop offset="55%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#171530"/>
+      <stop offset="100%" stop-color="#191636"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 100) rotate(25) scale(180 140)">
-      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.28"/>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(115 100) rotate(25) scale(190 145)">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="accent" x1="65" y1="50" x2="165" y2="150" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A5B4FC"/>
+      <stop offset="0%" stop-color="#E0E7FF"/>
       <stop offset="50%" stop-color="#818CF8"/>
       <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
@@ -21,27 +21,23 @@
 
   <!-- Subtle background grid dots -->
   <g opacity="0.18" fill="#94A3B8">
-    <circle cx="720" cy="40" r="1.5"/>
-    <circle cx="744" cy="40" r="1.5"/>
-    <circle cx="768" cy="40" r="1.5"/>
-    <circle cx="792" cy="40" r="1.5"/>
-    <circle cx="720" cy="64" r="1.5"/>
-    <circle cx="744" cy="64" r="1.5"/>
-    <circle cx="768" cy="64" r="1.5"/>
-    <circle cx="792" cy="64" r="1.5"/>
-    <circle cx="720" cy="88" r="1.5"/>
-    <circle cx="744" cy="88" r="1.5"/>
-    <circle cx="768" cy="88" r="1.5"/>
-    <circle cx="792" cy="88" r="1.5"/>
+    <circle cx="720" cy="40" r="1.5"/><circle cx="744" cy="40" r="1.5"/><circle cx="768" cy="40" r="1.5"/><circle cx="792" cy="40" r="1.5"/>
+    <circle cx="720" cy="64" r="1.5"/><circle cx="744" cy="64" r="1.5"/><circle cx="768" cy="64" r="1.5"/><circle cx="792" cy="64" r="1.5"/>
+    <circle cx="720" cy="88" r="1.5"/><circle cx="744" cy="88" r="1.5"/><circle cx="768" cy="88" r="1.5"/><circle cx="792" cy="88" r="1.5"/>
   </g>
 
-  <!-- Emblem: Twin orbital spiral / moon motif -->
+  <!-- Covert Entrance Eye & Orbital Crest -->
   <g transform="translate(115, 100)">
-    <circle cx="0" cy="0" r="46" stroke="url(#accent)" stroke-width="2" stroke-opacity="0.35"/>
-    <path d="M -30 -16 A 34 34 0 0 1 26 -22" stroke="url(#accent)" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M 30 16 A 34 34 0 0 1 -26 22" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M 0 -20 L 6 -6 L 20 0 L 6 6 L 0 20 L -6 6 L -20 0 L -6 -6 Z" fill="url(#accent)"/>
-    <circle cx="0" cy="0" r="4.5" fill="#0B0F1A"/>
+    <circle cx="0" cy="0" r="54" stroke="url(#accent)" stroke-width="1.5" stroke-opacity="0.28" stroke-dasharray="6 6"/>
+    <!-- Diamond outer crest -->
+    <polygon points="0,-42 42,0 0,42 -42,0" stroke="url(#accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+    <polyline points="-18,-18 0,-30 18,-18" stroke="url(#accent)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/>
+    <polyline points="-18,18 0,30 18,18" stroke="url(#accent)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/>
+    <!-- Covert Eye -->
+    <path d="M -42 0 Q 0 -22 42 0 Q 0 22 -42 0 Z" fill="#0E1322" stroke="#F8FAFC" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="0" cy="-1" r="10.5" stroke="url(#accent)" stroke-width="2.5" fill="none"/>
+    <circle cx="0" cy="-2" r="4" fill="#F8FAFC"/>
+    <path d="M 0 5 L 5.5 19 A 6 6 0 1 1 -5.5 19 Z" fill="url(#accent)"/>
   </g>
 
   <!-- Title & Subtitle -->
@@ -49,7 +45,7 @@
     Lunoloft Bot
   </text>
   <text x="198" y="114" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400">
-    Duet Night Abyss Covert Commission Tracker &amp; Alert Engine
+    Duet Night Abyss · Covert Commission Tracker &amp; Alert Engine
   </text>
 
   <!-- Region Pills -->
